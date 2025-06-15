@@ -1,0 +1,3 @@
+/*
+	This should contain SQL scripts to populate the database with dummy data
+*/

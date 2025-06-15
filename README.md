@@ -1,4 +1,4 @@
-# SER322 Group 3 Project (Music Database)
+# SER322 Group 3 Project (SoundWave)
 
 > Created for SER322's group project by:
 >
