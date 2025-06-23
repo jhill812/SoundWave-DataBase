@@ -4,7 +4,7 @@
 -- Create ARTIST table
 CREATE TABLE ARTIST (
     ArtistID INTEGER PRIMARY KEY,
-    Name TEXT NOT NULL,
+    Name TEXT NOT NULL CHECK (LENGTH(Name) > 0),
     Bio TEXT,
     EstablishedDate DATE
 );
@@ -12,29 +12,29 @@ CREATE TABLE ARTIST (
 -- Create ALBUM table
 CREATE TABLE ALBUM (
     AlbumID INTEGER PRIMARY KEY,
-    Title TEXT NOT NULL,
+    Title TEXT NOT NULL CHECK (LENGTH(Title) > 0),
     ReleaseDate DATE
 );
 
 -- Create SONG table
 CREATE TABLE SONG (
     SongID INTEGER PRIMARY KEY,
-    Title TEXT NOT NULL,
-    Duration INTEGER
+    Title TEXT NOT NULL CHECK (LENGTH(Title) > 0),
+    Duration INTEGER CHECK (Duration > 0)
 );
 
 -- Create LABEL table
 CREATE TABLE LABEL (
     LabelID INTEGER PRIMARY KEY,
-    Name TEXT NOT NULL,
-    Country TEXT,
-    FoundedYear INTEGER
+    Name TEXT NOT NULL CHECK (LENGTH(Name) > 0),
+    Country TEXT CHECK (LENGTH(Country) <= 58), -- ISO max length
+    FoundedYear INTEGER CHECK (FoundedYear BETWEEN 1920 AND 2030)
 );
 
 -- Create GENRE table
 CREATE TABLE GENRE (
     GenreID INTEGER PRIMARY KEY,
-    Name TEXT NOT NULL,
+    Name TEXT NOT NULL CHECK (LENGTH(Name) > 0),
     Description TEXT
 );
 
@@ -60,7 +60,7 @@ CREATE TABLE PERFORMS (
 CREATE TABLE CONTAINS (
     AlbumID INTEGER,
     SongID INTEGER,
-    TrackNum INTEGER,
+    TrackNum INTEGER CHECK (TrackNum > 0),
     PRIMARY KEY (AlbumID, SongID),
     FOREIGN KEY (AlbumID) REFERENCES ALBUM(AlbumID),
     FOREIGN KEY (SongID) REFERENCES SONG(SongID)
