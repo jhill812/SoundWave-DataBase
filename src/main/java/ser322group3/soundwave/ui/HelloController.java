@@ -1,4 +1,4 @@
-package ser322group3.soundwave;
+package ser322group3.soundwave.ui;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
