@@ -1,5 +1,6 @@
 package ser322group3.soundwave.queries;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -24,5 +25,39 @@ public class ArtistQueries {
      * @return 2d list of the representative data.
      * The columns returned are in order: Artist Name, Bio, # of Albums, # of Songs, Established Year
      */
-    public static List<List<String>> searchArtistsWithStats(Connection conn, String namePattern) { return null; }
+    public static List<List<String>> searchArtistsWithStats(Connection conn, String namePattern) throws SQLException {
+        String sql = """
+                SELECT a.Name AS ArtistName,
+                    a.Bio AS ArtistBio,
+                    (SELECT COUNT(*) FROM CREATES c WHERE c.ArtistID = a.ArtistID) AS AlbumCount,
+                    (SELECT COUNT(*) FROM PERFORMS p WHERE p.ArtistID = a.ArtistID) AS SongCount,
+                    a.EstablishedYear
+                FROM ARTIST a
+                WHERE a.Name LIKE ?
+                ORDER BY a.Name
+                """;
+        List<List<String>> result = new ArrayList<>();
+
+        // set this up for wildcard searches on input.
+        String nameSearch = "%" + namePattern + "%";
+
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, nameSearch);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    List<String> row = new ArrayList<>();
+                    row.add(rs.getString("ArtistName"));
+                    row.add(rs.getString("ArtistBio"));
+                    row.add(rs.getString("AlbumCount"));
+                    row.add(rs.getString("SongCount"));
+                    row.add(rs.getString("EstablishedYear"));
+                    result.add(row);
+                }
+            }
+        } catch (SQLException sqle) {
+            throw new SQLException("Error in querying Artist stats: " + sqle.getMessage());
+        }
+
+        return result;
+    }
 }

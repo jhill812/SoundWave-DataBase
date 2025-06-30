@@ -65,12 +65,51 @@ public class MusicQueries {
     }
 
     /**
-     * Queries the database for songs from a particular genre.
+     * Queries the database for albums from a particular Label.
      * <br><b>hdathert</b>
      * @param conn Connection object to the MySQL database
      * @param labelName Name of the Label
      * @return 2d list of the representative data.
      * The columns returned are in order: Album Title, Artist Name, Release Date, # of Tracks, Label Name
      */
-    public static List<List<String>> findArtistsByLabel (Connection conn, String labelName) { return null; }
+    public static List<List<String>> findAlbumsByLabel(Connection conn, String labelName) throws SQLException {
+        String sql = """
+                SELECT al.Title AS AlbumTitle,
+                    a.Name AS ArtistName,
+                    al.ReleaseDate,
+                    COUNT(c.SongID) AS TrackCount,
+                    l.Name AS LabelName
+                FROM ALBUM al
+                JOIN CREATES cr ON al.AlbumID = cr.AlbumID
+                JOIN ARTIST a ON cr.ArtistID = a.ArtistID
+                JOIN PUBLISHES p ON al.AlbumID = p.AlbumID
+                JOIN LABEL l ON p.LabelID = l.LabelID
+                LEFT JOIN CONTAINS c ON al.AlbumID = c.AlbumID
+                WHERE l.Name LIKE ?
+                GROUP BY al.AlbumID, al.Title, a.Name, al.ReleaseDate, l.Name
+                ORDER BY a.Name, al.Title
+                """;
+        List<List<String>> results = new ArrayList<>();
+        // insert wildcards for search flexibility
+        String nameSearch = "%" + labelName + "%";
+
+        try (PreparedStatement stmt = conn.prepareStatement(sql);) {
+            stmt.setString(1, nameSearch);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    List<String> row = new ArrayList<>();
+                    row.add(rs.getString("AlbumTitle"));
+                    row.add(rs.getString("ArtistName"));
+                    row.add(rs.getString("ReleaseDate"));
+                    row.add(rs.getString("TrackCount"));
+                    row.add(rs.getString("LabelName"));
+                    results.add(row);
+                }
+            }
+        } catch (SQLException sqle) {
+            throw new SQLException("Error finding albums by label: " + sqle.getMessage());
+        }
+
+        return results;
+    }
 }
