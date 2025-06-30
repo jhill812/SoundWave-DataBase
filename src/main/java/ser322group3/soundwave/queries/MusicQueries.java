@@ -39,13 +39,15 @@ public class MusicQueries {
                 JOIN ALBUM al ON c.AlbumID = al.AlbumID
                 JOIN BELONGS_TO bt ON al.AlbumID = bt.AlbumID
                 JOIN GENRE g ON bt.GenreID = g.GenreID
-                WHERE g.Name = ?
+                WHERE g.Name LIKE ?
                 ORDER BY a.Name, al.Title, c.TrackNum
                 """;
         List<List<String>> results = new ArrayList<>();
+        // Adding wildcards for search flexibility
+        String searchGenre = "%" + genreName + "%";
 
         try (PreparedStatement stmt = conn.prepareStatement(sql);) {
-            stmt.setString(1, genreName);
+            stmt.setString(1, searchGenre);
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     List<String> row = new ArrayList<>();
