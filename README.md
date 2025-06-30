@@ -36,7 +36,18 @@ What is needed to run this software?
 
 ## 3. Installation
 
-How to build/set up this software?
+To set up the Soundwave environment, you must run via terminal the following:
+
+`./gradlew initDB -Pusername=<my-sql-username> -Ppassword=<my-sql-password>`
+
+> Note- this assumes that your MySQL server is running on localhost.
+
+This sets up the database, creates the tables, and populates the tables with 
+standard data.
+
+After that is complete, you just need to run the application from gradlew!
+
+`./gradlew run`
 
 [Return to top](#ser322-group-3-project-music-database)
 

@@ -26,7 +26,7 @@ tasks.withType(JavaCompile) {
 
 application {
   mainModule = 'ser322group3.soundwave'
-  mainClass = 'ser322group3.soundwave.HelloApplication'
+  mainClass = 'ser322group3.soundwave.Main'
 }
 
 javafx {
@@ -34,8 +34,14 @@ javafx {
   modules = ['javafx.controls', 'javafx.fxml']
 }
 
+configurations {
+  mysqlDriver
+}
+
 dependencies {
   implementation('org.kordamp.bootstrapfx:bootstrapfx-core:0.4.0')
+
+  implementation 'mysql:mysql-connector-java:8.0.33'
 
   testImplementation("org.junit.jupiter:junit-jupiter-api:${junitVersion}")
   testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:${junitVersion}")
@@ -43,6 +49,15 @@ dependencies {
 
 test {
 useJUnitPlatform()}
+
+task initDB(type: JavaExec) {
+  classpath = sourceSets.main.runtimeClasspath
+  mainClass = 'ser322group3.soundwave.util.DatabaseInitializer'
+  args = [
+          project.findProperty('username') ?: 'root',
+          project.findProperty('password') ?: ''
+  ]
+}
 
 jlink {
   imageZip = project.file("${buildDir}/distributions/app-${javafx.platform.classifier}.zip")

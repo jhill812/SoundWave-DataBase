@@ -7,7 +7,7 @@ CREATE TABLE ARTIST
     ArtistID        INTEGER PRIMARY KEY,
     Name            TEXT NOT NULL CHECK (LENGTH(Name) > 0),
     Bio             TEXT,
-    EstablishedDate DATE
+    EstablishedYear INTEGER CHECK (EstablishedYear BETWEEN 1920 AND 2030)
 );
 
 -- Create ALBUM table
