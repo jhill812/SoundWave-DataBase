@@ -2,12 +2,10 @@ package ser322group3.soundwave.queries;
 
 import ser322group3.soundwave.util.DurationConverter;
 
+import java.sql.*;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.PreparedStatement;
 
 /**
  * A collection of more complicated queries spanning multiple tables.
@@ -43,6 +41,12 @@ public class MusicQueries {
                 ORDER BY a.Name, al.Title, c.TrackNum
                 """;
         List<List<String>> results = new ArrayList<>();
+        List<String> header = Arrays.asList(
+                "Title", "Artist Name",
+                "Album Name", "Duration",
+                "Release Date");
+        results.add(header);
+
         // Adding wildcards for search flexibility
         String searchGenre = "%" + genreName + "%";
 
@@ -92,6 +96,12 @@ public class MusicQueries {
                 ORDER BY a.Name, al.Title
                 """;
         List<List<String>> results = new ArrayList<>();
+        List<String> header = Arrays.asList(
+                "Album Title", "Artist Name",
+                "Release Date", "Track Count",
+                "Label Name");
+        results.add(header);
+
         // insert wildcards for search flexibility
         String nameSearch = "%" + labelName + "%";
 

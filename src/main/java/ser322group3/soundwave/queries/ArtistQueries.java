@@ -1,6 +1,7 @@
 package ser322group3.soundwave.queries;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -37,6 +38,11 @@ public class ArtistQueries {
                 ORDER BY a.Name
                 """;
         List<List<String>> result = new ArrayList<>();
+        List<String> header = Arrays.asList(
+                "Artist Name", "Biography",
+                "Album Count", "Song Count",
+                "Established Year");
+        result.add(header);
 
         // set this up for wildcard searches on input.
         String nameSearch = "%" + namePattern + "%";
