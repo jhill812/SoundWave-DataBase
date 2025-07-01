@@ -33,6 +33,16 @@ public class SoundWaveAppController {
         Platform.exit();
     }
 
+    @FXML
+    public void onReadmeClick(ActionEvent actionEvent) {
+        DialogUtils.showReadmeDialog();
+    }
+
+    @FXML
+    public void onAboutClick(ActionEvent actionEvent) {
+        DialogUtils.showAboutDialog();
+    }
+
     /**
      * This is an example of how to hook and execute a query via the UI.<br><br>
      * The first step is to write a method like this, that calls the dialog box

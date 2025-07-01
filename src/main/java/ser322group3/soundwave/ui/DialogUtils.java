@@ -3,6 +3,9 @@ package ser322group3.soundwave.ui;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -61,6 +64,51 @@ public class DialogUtils {
     public static void showErrorDialog(String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setContentText(message);
+        alert.showAndWait();
+    }
+
+    /**
+     * Loads and displays Readme in a dialog box.
+     */
+    public static void showReadmeDialog() {
+        try {
+            String readmeContent = Files.readString(Paths.get("README.md"));
+
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Readme");
+            alert.setHeaderText("SoundWave Documentation");
+
+            TextArea textArea = new TextArea(readmeContent);
+            textArea.setEditable(false);
+            textArea.setWrapText(true);
+            textArea.setPrefSize(600,400);
+
+            alert.getDialogPane().setContent(textArea);
+            alert.showAndWait();
+        } catch (IOException ioe) {
+            showErrorDialog("Could not load README: " + ioe.getMessage());
+        }
+    }
+
+    public static void showAboutDialog() {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("About");
+        alert.setHeaderText("SoundWave 0.1");
+        Label label = new Label("""
+                SoundWave is a project created for SER 322 : Principles of Database Management at ASU in Summer of 2025.
+              
+                This project is meant to demonstrate an understanding of how to use JDBC and MySQL to design and interact with a database whose domain is of our choosing.
+                
+                This project was created as a group by:
+                \tHank Atherton
+                \tZackery Schaadt
+                \tJonathon Hill
+                \tDiego Mardian
+                """);
+        label.setWrapText(true);
+        label.setPrefSize(300,270);
+
+        alert.getDialogPane().setContent(label);
         alert.showAndWait();
     }
 }
