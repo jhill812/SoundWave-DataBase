@@ -19,7 +19,7 @@ public class MusicQueries {
      * @param artistName Name of the artist.
      * @return null
      */
-    public static List<List<String>> findAlbumsWithArtists(Connection conn, String artistName) { return null; }
+    public static List<List<String>> findAlbumsWithArtists(Connection conn, String artistName) throws SQLException { return null; }
 
     /**
      * Query the database for songs by genre.

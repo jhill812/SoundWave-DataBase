@@ -1,0 +1,139 @@
+package ser322group3.soundwave.ui;
+
+import javafx.application.Platform;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import ser322group3.soundwave.DatabaseManager;
+import ser322group3.soundwave.queries.ArtistQueries;
+import ser322group3.soundwave.queries.MusicQueries;
+
+import java.sql.SQLException;
+import java.util.Arrays;
+import java.util.List;
+
+public class SoundWaveAppController {
+    @FXML
+    private TableView<List<String>> mainTable;
+
+    @FXML
+    public void onLogoutClick(ActionEvent actionEvent) {
+        // this needs to do three things:
+        //  1. it needs to close the database connection
+        //  2. it needs to close the current window
+        //  3. it needs to open the login dialog
+    }
+    
+    @FXML
+    public void onQuitClick(ActionEvent actionEvent) {
+        Platform.exit();
+    }
+
+    /**
+     * This is an example of how to hook and execute a query via the UI.<br><br>
+     * The first step is to write a method like this, that calls the dialog box
+     * for the given query, executes the query with the given information, and
+     * updates the table using the <code>populateMainTable()</code> method.<br><br>
+     * The second step is to go to <code>main-app.fxml</code> and find the query
+     * menu button in question. In the <code>MenuItem</code> tag, add an
+     * <code>OnAction</code> parameter with the value <code>#methodName</code>.
+     * This hooks the UI element's onAction event to this method.<br><br>
+     * Once this is all done, we have a functioning query that updates the UI
+     * dynamically.
+     * @param actionEvent Unused, generally in this context. Contains event information
+     *                    for the button click.
+     */
+    @FXML
+    public void runQueryGeneric(ActionEvent actionEvent) {
+        List<String> parameters = DialogUtils.showParameterDialog(
+                "Find Albums with Artist",
+                Arrays.asList("Artist Name"),
+                "Enter Artist Name to Search for Albums");
+        if (parameters != null && !parameters.isEmpty()) {
+            try {
+                List<List<String>> results = MusicQueries.findAlbumsWithArtists(
+                        DatabaseManager.getConnection(), parameters.get(0));
+                populateMainTable(results);
+            } catch (SQLException sqle) {
+                DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
+            }
+        }
+    }
+
+    @FXML
+    public void songsByGenreOnClick(ActionEvent actionEvent) {
+        List<String> parameters = DialogUtils.showParameterDialog(
+                "Find Songs By Genre",
+                Arrays.asList("Genre Name"),
+                "Enter Genre Name to Search");
+        if (parameters != null && !parameters.isEmpty()) {
+            try {
+                List<List<String>> results = MusicQueries.findSongsByGenre(
+                        DatabaseManager.getConnection(), parameters.get(0));
+                populateMainTable(results);
+            } catch (SQLException sqle) {
+                DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
+            }
+        }
+    }
+
+    @FXML
+    public void albumsByLabelOnClick(ActionEvent actionEvent) {
+        List<String> parameters = DialogUtils.showParameterDialog(
+                "Find Albums By Label",
+                Arrays.asList("Label Name"),
+                "Enter Label Name to Search");
+        if (parameters != null && !parameters.isEmpty()) {
+            try {
+                List<List<String>> results = MusicQueries.findAlbumsByLabel(
+                        DatabaseManager.getConnection(), parameters.get(0));
+                populateMainTable(results);
+            } catch (SQLException sqle) {
+                DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
+            }
+        }
+    }
+
+    @FXML
+    public void searchArtistsStatsOnClick(ActionEvent actionEvent) {
+        List<String> parameters = DialogUtils.showParameterDialog(
+                "Get Stats By Artist",
+                Arrays.asList("Artist Name"),
+                "Enter Artist Name to Search for Stats");
+        if (parameters != null && !parameters.isEmpty()) {
+            try {
+                List<List<String>> results = ArtistQueries.searchArtistsWithStats(
+                        DatabaseManager.getConnection(), parameters.get(0));
+                populateMainTable(results);
+            } catch (SQLException sqle) {
+                DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
+            }
+        }
+    }
+
+    public void populateMainTable(List<List<String>> resultsWithHeaders) {
+        if (resultsWithHeaders == null || resultsWithHeaders.isEmpty()) return;
+
+        mainTable.getColumns().clear();
+
+        // first row is the headers
+        List<String> headers = resultsWithHeaders.get(0);
+        List<List<String>> dataRows = resultsWithHeaders.subList(1, resultsWithHeaders.size());
+
+        // create the columns from input data
+        for (int i = 0; i < headers.size(); i++) {
+            final int columnIndex = i;
+            TableColumn<List<String>, String> column = new TableColumn<>(headers.get(i));
+            column.setCellValueFactory(data ->
+                    new SimpleStringProperty(data.getValue().get(columnIndex)));
+            mainTable.getColumns().add(column);
+        }
+
+        ObservableList<List<String>> data = FXCollections.observableArrayList(dataRows);
+        mainTable.setItems(data);
+    }
+}
