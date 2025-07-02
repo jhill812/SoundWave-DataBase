@@ -1,5 +1,9 @@
 package ser322group3.soundwave.ui;
 
+import java.sql.SQLException;
+import java.util.Arrays;
+import java.util.List;
+
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -9,12 +13,10 @@ import javafx.fxml.FXML;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import ser322group3.soundwave.DatabaseManager;
+import ser322group3.soundwave.queries.AlbumSongQueries;
 import ser322group3.soundwave.queries.ArtistQueries;
+import ser322group3.soundwave.queries.ArtistSongQueries;
 import ser322group3.soundwave.queries.MusicQueries;
-
-import java.sql.SQLException;
-import java.util.Arrays;
-import java.util.List;
 
 public class SoundWaveAppController {
     @FXML
@@ -146,4 +148,61 @@ public class SoundWaveAppController {
         ObservableList<List<String>> data = FXCollections.observableArrayList(dataRows);
         mainTable.setItems(data);
     }
+
+    @FXML
+    public void songsByArtistOnClick(ActionEvent actionEvent) {
+        List<String> parameters = DialogUtils.showParameterDialog(
+                "Find Songs By Artist",
+                Arrays.asList("Artist Name"),
+                "Enter Artist Name to Search");
+        if (parameters != null && !parameters.isEmpty()) {
+            try {
+                List<List<String>> results = ArtistSongQueries.findSongsByArtist(
+                        DatabaseManager.getConnection(), parameters.get(0));
+                populateMainTable(results);
+            } catch (SQLException sqle) {
+                DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
+            }
+        }
+    }
+
+    @FXML
+    public void artistsBySongOnClick(ActionEvent actionEvent) {
+        List<String> parameters = DialogUtils.showParameterDialog(
+                "Find Artists By Song",
+                Arrays.asList("Song Title"),
+                "Enter Song Title to Search");
+        if (parameters != null && !parameters.isEmpty()) {
+            try {
+                List<List<String>> results = ArtistSongQueries.findArtistsBySong(
+                        DatabaseManager.getConnection(), parameters.get(0));
+                populateMainTable(results);
+            } catch (SQLException sqle) {
+                DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
+            }
+        }
+    }
+
+    @FXML
+    public void songsByAlbumOnClick(ActionEvent actionEvent) {
+        List<String> parameters = DialogUtils.showParameterDialog(
+                "Find Songs By Album",
+                Arrays.asList("Album Title", "Release Year"),
+                "Enter Album Title and Release Year");
+        if (parameters != null && parameters.size() == 2) {
+            try {
+                List<List<String>> results = AlbumSongQueries.findSongsByAlbum(
+                        DatabaseManager.getConnection(),
+                        parameters.get(0),  // Album Title
+                        Integer.parseInt(parameters.get(1))  // Release Year
+                );
+                populateMainTable(results);
+            } catch (SQLException sqle) {
+                DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
+            } catch (NumberFormatException nfe) {
+                DialogUtils.showErrorDialog("Release Year must be a valid number.");
+            }
+        }
+    }
+
 }

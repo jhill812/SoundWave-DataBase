@@ -17,13 +17,14 @@ public class AlbumSongQueries {
     public static boolean updateTrackNumber(Connection conn, int songId, int albumId, int trackNumber) { return false; }
     
     /**
-     * Finds all songs on a given album.
+     * Finds all songs on a given album using album title and release year.
      * <br><b>jhill</b>
      * @param conn Connection to the database
-     * @param albumId ID of the album
+     * @param albumTitle The title (or partial title) of the album
+     * @param releaseYear The release year of the album
      * @return List of lists with: Song Title, Duration (sec), Track Number, Album Title, Release Date
      */
-    public static List<List<String>> findSongsByAlbum(Connection conn, int albumId) throws SQLException {
+    public static List<List<String>> findSongsByAlbum(Connection conn, String albumTitle, int releaseYear) throws SQLException {
         String sql = """
                 SELECT s.Title AS SongTitle,
                     s.Duration,
@@ -33,7 +34,7 @@ public class AlbumSongQueries {
                 FROM CONTAINS c
                 JOIN SONG s ON c.SongID = s.SongID
                 JOIN ALBUM al ON c.AlbumID = al.AlbumID
-                WHERE c.AlbumID = ?
+                WHERE al.Title LIKE ? AND YEAR(al.ReleaseDate) = ?
                 ORDER BY c.TrackNum
                 """;
 
@@ -41,8 +42,11 @@ public class AlbumSongQueries {
         List<String> headers = Arrays.asList("Song Title", "Duration (sec)", "Track Number", "Album Title", "Release Date");
         results.add(headers);
 
+        String titleSearch = "%" + albumTitle + "%";
+
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, albumId);
+            stmt.setString(1, titleSearch);
+            stmt.setInt(2, releaseYear);
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     List<String> row = new ArrayList<>();
