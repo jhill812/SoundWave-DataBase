@@ -1,7 +1,7 @@
 package ser322group3.soundwave.queries;
 
-import ser322group3.soundwave.entities.Artist;
-
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -12,9 +12,58 @@ import java.sql.PreparedStatement;
  * Queries on Artists
  */
 public class ArtistQueries {
-    public static List<Artist> findAllArtists(Connection conn) { return null; }
-    public static List<Artist> findArtistByName(Connection conn, String name) { return null; }
+    public static List<List<String>> findAllArtists(Connection conn) { return null; }
+    public static List<List<String>> findArtistByName(Connection conn, String name) { return null; }
     public static boolean insertArtist(Connection conn, String name, String bio, String establishedDate) { return false; }
     public static boolean deleteArtist(Connection conn, String name) { return false; }
     public static boolean updateArtist(Connection conn, String name, String bio, String establishedDate) { return false; }
+
+    /**
+     * Searches DB by Artist name pattern for general stats for the artist.
+     * <br><b>hdathert</b>
+     * @param conn Connection object to the MySQL database
+     * @param namePattern name pattern for an artist, example: "nir" for "nirvana"
+     * @return 2d list of the representative data.
+     * The columns returned are in order: Artist Name, Bio, # of Albums, # of Songs, Established Year
+     */
+    public static List<List<String>> searchArtistsWithStats(Connection conn, String namePattern) throws SQLException {
+        String sql = """
+                SELECT a.Name AS ArtistName,
+                    a.Bio AS ArtistBio,
+                    (SELECT COUNT(*) FROM CREATES c WHERE c.ArtistID = a.ArtistID) AS AlbumCount,
+                    (SELECT COUNT(*) FROM PERFORMS p WHERE p.ArtistID = a.ArtistID) AS SongCount,
+                    a.EstablishedYear
+                FROM ARTIST a
+                WHERE a.Name LIKE ?
+                ORDER BY a.Name
+                """;
+        List<List<String>> result = new ArrayList<>();
+        List<String> header = Arrays.asList(
+                "Artist Name", "Biography",
+                "Album Count", "Song Count",
+                "Established Year");
+        result.add(header);
+
+        // set this up for wildcard searches on input.
+        String nameSearch = "%" + namePattern + "%";
+
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, nameSearch);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    List<String> row = new ArrayList<>();
+                    row.add(rs.getString("ArtistName"));
+                    row.add(rs.getString("ArtistBio"));
+                    row.add(rs.getString("AlbumCount"));
+                    row.add(rs.getString("SongCount"));
+                    row.add(rs.getString("EstablishedYear"));
+                    result.add(row);
+                }
+            }
+        } catch (SQLException sqle) {
+            throw new SQLException("Error in querying Artist stats: " + sqle.getMessage());
+        }
+
+        return result;
+    }
 }
