@@ -64,18 +64,21 @@
               <items>
               <Menu mnemonicParsing="false" text="Song Queries">
                      <items>
-                        <MenuItem mnemonicParsing="false" text="Query 1" />
+                        <MenuItem mnemonicParsing="false" text="Find Songs by Artist" onAction="#songsByArtistOnClick"/>
+                        <MenuItem mnemonicParsing="false" text="Find Songs by Album" onAction="#songsByAlbumOnClick"/>
                      </items>
               </Menu>
               <Menu mnemonicParsing="false" text="Artist Queries">
                 <items>
                   <MenuItem mnemonicParsing="false" text="Get Stats by Artist"
                             onAction="#searchArtistsStatsOnClick"/>
+                      <MenuItem mnemonicParsing="false" text="Find Artists By Song"
+                      onAction="#artistsBySongOnClick"/>
                 </items>
               </Menu>
                   <Menu mnemonicParsing="false" text="Album Queries">
                     <items>
-                      <MenuItem mnemonicParsing="false" text="Query 1" />
+                       <MenuItem mnemonicParsing="false" text="Query 1" />
                     </items>
                   </Menu>
                   <Menu mnemonicParsing="false" text="Genre Queries">
