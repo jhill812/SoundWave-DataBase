@@ -72,11 +72,13 @@
                 <items>
                   <MenuItem mnemonicParsing="false" text="Get Stats by Artist"
                             onAction="#searchArtistsStatsOnClick"/>
+                      <MenuItem mnemonicParsing="false" text="Find Artists By Song"
+                      onAction="#artistsBySongOnClick"/>
                 </items>
               </Menu>
                   <Menu mnemonicParsing="false" text="Album Queries">
                     <items>
-                       <MenuItem mnemonicParsing="false" text="Find Albums with Artists" onAction="#albumsWithArtistsOnClick"/>
+                       <MenuItem mnemonicParsing="false" text="Query 1" />
                     </items>
                   </Menu>
                   <Menu mnemonicParsing="false" text="Genre Queries">
