@@ -205,4 +205,23 @@ public class SoundWaveAppController {
         }
     }
 
+    @FXML
+    public void albumByGenreOnClick(ActionEvent actionEvent) {
+        List<String> parameters = DialogUtils.showParameterDialog(
+                "Find Album by Genre",
+                Arrays.asList("Genre"),
+                "Enter Genre");
+        if (parameters != null && parameters.size() == 1) {
+            try {
+                List<List<String>> results = MusicQueries.findAlbumsByGenre(
+                        DatabaseManager.getConnection(),
+                        parameters.get(0) // Genre
+                );
+                populateMainTable(results);
+            } catch (SQLException sqle) {
+                DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
+            }
+        }
+    }
+
 }
