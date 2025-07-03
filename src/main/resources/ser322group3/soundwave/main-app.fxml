@@ -72,6 +72,7 @@
                 <items>
                   <MenuItem mnemonicParsing="false" text="Get Stats by Artist"
                             onAction="#searchArtistsStatsOnClick"/>
+                    <MenuItem mnemonicParsing="false" text="Get Artist by Label" onAction="#artistByLabelOnClick"/>
                 </items>
               </Menu>
                   <Menu mnemonicParsing="false" text="Album Queries">

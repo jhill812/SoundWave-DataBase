@@ -66,4 +66,44 @@ public class ArtistQueries {
 
         return result;
     }
+
+    public static List<List<String>> searchArtistsByLabel(Connection conn, String namePattern) throws SQLException {
+        String sql = """
+                SELECT
+                    ARTIST.Name AS ArtistName,
+                    COUNT(DISTINCT ALBUM.AlbumID) AS AlbumCount
+                FROM ARTIST
+                JOIN CREATES ON ARTIST.ArtistID = CREATES.ArtistID
+                JOIN ALBUM ON CREATES.AlbumID = ALBUM.AlbumID
+                JOIN PUBLISHES ON ALBUM.AlbumID = PUBLISHES.AlbumID
+                JOIN LABEL ON PUBLISHES.LabelID = LABEL.LabelID
+                WHERE LABEL.Name = ?
+                GROUP BY ARTIST.Name
+                ORDER BY AlbumCount DESC, ArtistName ASC;
+                
+                """;
+        List<List<String>> result = new ArrayList<>();
+        List<String> header = Arrays.asList(
+                "Artist Name", "AlbumCount");
+        result.add(header);
+
+        // set this up for wildcard searches on input.
+        String nameSearch = "%" + namePattern + "%";
+
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, nameSearch);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    List<String> row = new ArrayList<>();
+                    row.add(rs.getString("ArtistName"));
+                    row.add(rs.getString("Album Count"));
+                    result.add(row);
+                }
+            }
+        } catch (SQLException sqle) {
+            throw new SQLException("Error in querying Artists: " + sqle.getMessage());
+        }
+
+        return result;
+    }
 }

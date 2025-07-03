@@ -242,4 +242,23 @@ public class SoundWaveAppController {
         }
     }
 
+    @FXML
+    public void artistByLabelOnClick(ActionEvent actionEvent) {
+        List<String> parameters = DialogUtils.showParameterDialog(
+                "Find Artist by Label",
+                Arrays.asList("Label Name"),
+                "Enter Label Name");
+        if (parameters != null && parameters.size() == 1) {
+            try {
+                List<List<String>> results = ArtistQueries.searchArtistsByLabel(
+                        DatabaseManager.getConnection(),
+                        parameters.get(0) // Label Name
+                );
+                populateMainTable(results);
+            } catch (SQLException sqle) {
+                DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
+            }
+        }
+    }
+
 }
