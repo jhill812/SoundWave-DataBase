@@ -77,6 +77,7 @@
                   <Menu mnemonicParsing="false" text="Album Queries">
                     <items>
                        <MenuItem mnemonicParsing="false" text="Find Albums with Artists" onAction="#artistsBySongOnClick"/>
+                        <MenuItem mnemonicParsing="false" text="Find Albums by Decade" onAction="#albumByDecadeOnClick"/>
                     </items>
                   </Menu>
                   <Menu mnemonicParsing="false" text="Genre Queries">

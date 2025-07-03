@@ -149,7 +149,7 @@ public class MusicQueries {
                 JOIN LABEL ON PUBLISHES.LabelID = LABEL.LabelID
                 JOIN BELONGS_TO ON ALBUM.AlbumID = BELONGS_TO.AlbumID
                 JOIN GENRE ON BELONGS_TO.GenreID = GENRE.GenreID
-                WHERE GENRE.Name = genre
+                WHERE GENRE.Name = ?
                 GROUP BY ALBUM.AlbumID, ALBUM.Title, ARTIST.Name, ALBUM.ReleaseDate, LABEL.Name;
                 """;
         List<List<String>> results = new ArrayList<>();

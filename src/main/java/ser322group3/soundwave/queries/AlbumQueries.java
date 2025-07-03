@@ -2,6 +2,8 @@ package ser322group3.soundwave.queries;
 
 import ser322group3.soundwave.entities.Album;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -18,4 +20,62 @@ public class AlbumQueries {
     public static boolean addAlbum(Connection conn, String title, String releaseDate) { return false; }
     public static boolean deleteAlbum(Connection conn, String title) { return false; }
     public static boolean updateAlbum(Connection conn, String title, String releaseDate) { return false; }
+
+    /**
+     * Queries the database for albums from a decade.
+     * <br><b>zschaadt</b>
+     * @param conn Connection object to the MySQL database
+     * @param decade Name of the Label
+     * @return 2d list of the representative data.
+     * The columns returned are in order: Album Title, Artist Name, Release Date, # of Tracks, Label Name
+     */
+    public static List<List<String>> findAlbumsByDecade(Connection conn, String decade) throws SQLException {
+        String sql = """
+                SELECT
+                    ALBUM.Title AS AlbumTitle,
+                    ARTIST.Name AS ArtistName,
+                    ALBUM.ReleaseDate,
+                    COUNT(CONTAINS.SongID) AS TrackCount,
+                    LABEL.Name AS LabelName
+                FROM ALBUM
+                JOIN CREATES ON ALBUM.AlbumID = CREATES.AlbumID
+                JOIN ARTIST ON CREATES.ArtistID = ARTIST.ArtistID
+                JOIN CONTAINS ON ALBUM.AlbumID = CONTAINS.AlbumID
+                JOIN PUBLISHES ON ALBUM.AlbumID = PUBLISHES.AlbumID
+                JOIN LABEL ON PUBLISHES.LabelID = LABEL.LabelID
+                WHERE
+                    CAST(STRFTIME('%Y', ALBUM.ReleaseDate) AS INTEGER) BETWEEN ? AND ?
+                GROUP BY ALBUM.AlbumID, ALBUM.Title, ARTIST.Name, ALBUM.ReleaseDate, LABEL.Name;
+                
+                """;
+        List<List<String>> results = new ArrayList<>();
+        List<String> header = Arrays.asList(
+                "Album Title", "Artist Name",
+                "Release Date", "Track Count",
+                "Label Name");
+        results.add(header);
+
+        int startYear = Integer.parseInt(decade);
+        int endYear = startYear + 9;
+
+        try (PreparedStatement stmt = conn.prepareStatement(sql);) {
+            stmt.setInt(1, startYear);
+            stmt.setInt(2, endYear);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    List<String> row = new ArrayList<>();
+                    row.add(rs.getString("AlbumTitle"));
+                    row.add(rs.getString("ArtistName"));
+                    row.add(rs.getString("ReleaseDate"));
+                    row.add(rs.getString("TrackCount"));
+                    row.add(rs.getString("LabelName"));
+                    results.add(row);
+                }
+            }
+        } catch (SQLException sqle) {
+            throw new SQLException("Error finding albums by decade: " + sqle.getMessage());
+        }
+
+        return results;
+    }
 }
