@@ -66,10 +66,13 @@
                      <items>
                         <MenuItem mnemonicParsing="false" text="Find Songs by Artist" onAction="#songsByArtistOnClick"/>
                         <MenuItem mnemonicParsing="false" text="Find Songs by Album" onAction="#songsByAlbumOnClick"/>
+                        <MenuItem mnemonicParsing="false" text="Find Songs Shorter Than 2 Minutes" onAction="#songsShorterThan2MinutesOnClick"/>
                      </items>
               </Menu>
               <Menu mnemonicParsing="false" text="Artist Queries">
                 <items>
+                  <MenuItem mnemonicParsing="false" text="List All Artists"
+                            onAction="#listAllArtistsOnClick"/>
                   <MenuItem mnemonicParsing="false" text="Get Stats by Artist"
                             onAction="#searchArtistsStatsOnClick"/>
                       <MenuItem mnemonicParsing="false" text="Find Artists By Song"
@@ -78,13 +81,14 @@
               </Menu>
                   <Menu mnemonicParsing="false" text="Album Queries">
                     <items>
-                       <MenuItem mnemonicParsing="false" text="Find Albums with Artists" onAction="#artistsBySongOnClick"/>
+                       <MenuItem mnemonicParsing="false" text="Find Albums with Artists" onAction="#runQueryGeneric"/>
                         <MenuItem mnemonicParsing="false" text="Find Albums by Decade" onAction="#albumByDecadeOnClick"/>
                     </items>
                   </Menu>
                   <Menu mnemonicParsing="false" text="Genre Queries">
                      <items>
                          <MenuItem mnemonicParsing="false" text="Find Albums by Genre" onAction="#albumByGenreOnClick"/>
+                         <MenuItem mnemonicParsing="false" text="Find Genres by Album Count" onAction="#genresByAlbumCountOnClick"/>
                      </items>
                   </Menu>
                   <Menu mnemonicParsing="false" text="Label Queries">
