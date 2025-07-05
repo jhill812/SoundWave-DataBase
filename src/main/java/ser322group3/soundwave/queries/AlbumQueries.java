@@ -78,4 +78,27 @@ public class AlbumQueries {
 
         return results;
     }
+
+    /**
+     * Gets all albums from the database for table browsing.
+     */
+    public static List<List<String>> getAllAlbums(Connection conn) throws SQLException {
+        String sql = "SELECT AlbumID, Title, ReleaseDate FROM ALBUM ORDER BY Title";
+        List<List<String>> results = new ArrayList<>();
+        List<String> header = Arrays.asList("Album ID", "Title", "Release Date");
+        results.add(header);
+
+        try (PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                List<String> row = new ArrayList<>();
+                row.add(String.valueOf(rs.getInt("AlbumID")));
+                row.add(rs.getString("Title"));
+                row.add(rs.getString("ReleaseDate"));
+                results.add(row);
+            }
+        }
+
+        return results;
+    }
 }

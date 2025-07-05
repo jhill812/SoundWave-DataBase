@@ -10,14 +10,89 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import ser322group3.soundwave.DatabaseManager;
 import ser322group3.soundwave.queries.*;
 
-public class SoundWaveAppController {
+import java.net.URL;
+import java.util.ResourceBundle;
+
+public class SoundWaveAppController implements Initializable {
     @FXML
     private TableView<List<String>> mainTable;
+    
+    @FXML
+    private ComboBox<String> tableSelector;
+
+    @Override
+    public void initialize(URL location, ResourceBundle resources) {
+        // Initialize the table selector with available tables
+        ObservableList<String> tableOptions = FXCollections.observableArrayList(
+            "Albums", "Artists", "Songs", "Genres", "Labels"
+        );
+        tableSelector.setItems(tableOptions);
+        tableSelector.setValue("Albums");
+        
+        // Load Albums table by default if database connection is available
+        if (DatabaseManager.isConnected()) {
+            loadTableData("Albums");
+        }
+    }
+
+    @FXML
+    public void onTableSelectionChange(ActionEvent actionEvent) {
+        String selectedTable = tableSelector.getValue();
+        if (selectedTable != null) {
+            loadTableData(selectedTable);
+        }
+    }
+
+    private void loadTableData(String tableName) {
+        if (!DatabaseManager.isConnected()) {
+            DialogUtils.showErrorDialog("Database connection is not available.");
+            return;
+        }
+        
+        try {
+            List<List<String>> results = switch (tableName) {
+                case "Albums" -> getAllAlbums();
+                case "Artists" -> getAllArtists();
+                case "Songs" -> getAllSongs();
+                case "Genres" -> getAllGenres();
+                case "Labels" -> getAllLabels();
+                default -> null;
+            };
+            
+            if (results != null) {
+                populateMainTable(results);
+            }
+        } catch (SQLException e) {
+            DialogUtils.showErrorDialog("Error loading " + tableName + " data: " + e.getMessage());
+        }
+    }
+
+    private List<List<String>> getAllAlbums() throws SQLException {
+        return AlbumQueries.getAllAlbums(DatabaseManager.getConnection());
+    }
+
+    private List<List<String>> getAllArtists() throws SQLException {
+        return ArtistQueries.findAllArtists(DatabaseManager.getConnection());
+    }
+
+    private List<List<String>> getAllSongs() throws SQLException {
+        return SongQueries.getAllSongs(DatabaseManager.getConnection());
+    }
+
+    private List<List<String>> getAllGenres() throws SQLException {
+        return GenreQueries.getAllGenres(DatabaseManager.getConnection());
+    }
+
+    private List<List<String>> getAllLabels() throws SQLException {
+        return LabelQueries.getAllLabels(DatabaseManager.getConnection());
+    }
 
     @FXML
     public void onLogoutClick(ActionEvent actionEvent) {
@@ -258,6 +333,39 @@ public class SoundWaveAppController {
             } catch (SQLException sqle) {
                 DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
             }
+        }
+    }
+
+    @FXML
+    public void listAllArtistsOnClick(ActionEvent actionEvent) {
+        try {
+            List<List<String>> results = ArtistQueries.findAllArtists(
+                    DatabaseManager.getConnection());
+            populateMainTable(results);
+        } catch (SQLException sqle) {
+            DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
+        }
+    }
+
+    @FXML
+    public void genresByAlbumCountOnClick(ActionEvent actionEvent) {
+        try {
+            List<List<String>> results = GenreQueries.findGenresByAlbumCount(
+                    DatabaseManager.getConnection());
+            populateMainTable(results);
+        } catch (SQLException sqle) {
+            DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
+        }
+    }
+
+    @FXML
+    public void songsShorterThan2MinutesOnClick(ActionEvent actionEvent) {
+        try {
+            List<List<String>> results = SongQueries.findSongsShorterThan2Minutes(
+                    DatabaseManager.getConnection());
+            populateMainTable(results);
+        } catch (SQLException sqle) {
+            DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
         }
     }
 

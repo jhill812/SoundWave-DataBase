@@ -12,7 +12,29 @@ import java.sql.PreparedStatement;
  * Queries on Artists
  */
 public class ArtistQueries {
-    public static List<List<String>> findAllArtists(Connection conn) { return null; }
+    /**
+     * Gets all artists from the database for table browsing.
+     */
+    public static List<List<String>> findAllArtists(Connection conn) throws SQLException {
+        String sql = "SELECT ArtistID, Name, Bio, EstablishedYear FROM ARTIST ORDER BY Name";
+        List<List<String>> results = new ArrayList<>();
+        List<String> header = Arrays.asList("Artist ID", "Name", "Bio", "Established Year");
+        results.add(header);
+
+        try (PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                List<String> row = new ArrayList<>();
+                row.add(String.valueOf(rs.getInt("ArtistID")));
+                row.add(rs.getString("Name"));
+                row.add(rs.getString("Bio"));
+                row.add(rs.getString("EstablishedYear"));
+                results.add(row);
+            }
+        }
+
+        return results;
+    }
     public static List<List<String>> findArtistByName(Connection conn, String name) { return null; }
     public static boolean insertArtist(Connection conn, String name, String bio, String establishedDate) { return false; }
     public static boolean deleteArtist(Connection conn, String name) { return false; }

@@ -1,8 +1,12 @@
 package ser322group3.soundwave.ui;
 
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
+import javafx.geometry.Insets;
+import javafx.stage.Stage;
+import javafx.stage.Window;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -11,6 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import javafx.application.Platform;
 
 public class DialogUtils {
     /**
@@ -125,23 +131,93 @@ public class DialogUtils {
 
     public static void showAboutDialog() {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("About");
-        alert.setHeaderText("SoundWave 0.1");
-        Label label = new Label("""
-                SoundWave is a project created for SER 322 : Principles of Database Management at ASU in Summer of 2025.
-              
-                This project is meant to demonstrate an understanding of how to use JDBC and MySQL to design and interact with a database whose domain is of our choosing.
-                
-                This project was created as a group by:
-                \tHank Atherton
-                \tZackery Schaadt
-                \tJonathon Hill
-                \tDiego Mardian
-                """);
-        label.setWrapText(true);
-        label.setPrefSize(300,270);
-
-        alert.getDialogPane().setContent(label);
+        alert.setTitle("About SoundWave");
+        alert.setHeaderText("SoundWave Music Database v0.1");
+        alert.setContentText("A JavaFX application for managing music databases.\n\n" +
+                "Developed by SER322 Group 3\n" +
+                "Built with JavaFX and MySQL");
         alert.showAndWait();
+    }
+
+    /**
+     * Shows a database connection dialog for user to enter database credentials
+     */
+    public static DatabaseCredentials showDatabaseLoginDialog() {
+        Dialog<DatabaseCredentials> dialog = new Dialog<>();
+        dialog.setTitle("Database Connection");
+        dialog.setHeaderText("Enter your database connection details:");
+
+        ButtonType connectButtonType = new ButtonType("Connect", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(connectButtonType, ButtonType.CANCEL);
+
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.setPadding(new Insets(20, 150, 10, 10));
+
+        TextField hostField = new TextField("localhost");
+        TextField portField = new TextField("3306");
+        TextField databaseField = new TextField("soundwave");
+        TextField usernameField = new TextField();
+        PasswordField passwordField = new PasswordField();
+
+        grid.add(new Label("Host:"), 0, 0);
+        grid.add(hostField, 1, 0);
+        grid.add(new Label("Port:"), 0, 1);
+        grid.add(portField, 1, 1);
+        grid.add(new Label("Database:"), 0, 2);
+        grid.add(databaseField, 1, 2);
+        grid.add(new Label("Username:"), 0, 3);
+        grid.add(usernameField, 1, 3);
+        grid.add(new Label("Password:"), 0, 4);
+        grid.add(passwordField, 1, 4);
+
+        Node connectButton = dialog.getDialogPane().lookupButton(connectButtonType);
+        connectButton.setDisable(true);
+
+        usernameField.textProperty().addListener((observable, oldValue, newValue) -> {
+            connectButton.setDisable(newValue.trim().isEmpty());
+        });
+
+        dialog.getDialogPane().setContent(grid);
+        Platform.runLater(() -> usernameField.requestFocus());
+
+        dialog.setResultConverter(dialogButton -> {
+            if (dialogButton == connectButtonType) {
+                return new DatabaseCredentials(
+                    hostField.getText().trim(),
+                    portField.getText().trim(),
+                    databaseField.getText().trim(),
+                    usernameField.getText().trim(),
+                    passwordField.getText()
+                );
+            }
+            return null;
+        });
+
+        return dialog.showAndWait().orElse(null);
+    }
+
+    /**
+     * Simple data class to hold database credentials
+     */
+    public static class DatabaseCredentials {
+        public final String host;
+        public final String port;
+        public final String database;
+        public final String username;
+        public final String password;
+
+        public DatabaseCredentials(String host, String port, String database, String username, String password) {
+            this.host = host;
+            this.port = port;
+            this.database = database;
+            this.username = username;
+            this.password = password;
+        }
+
+        public String getJdbcUrl() {
+            return "jdbc:mysql://" + host + ":" + port + "/" + database;
+        }
     }
 }

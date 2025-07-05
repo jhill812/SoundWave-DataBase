@@ -4,9 +4,13 @@ import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.stage.Stage;
+import ser322group3.soundwave.ui.DialogUtils;
 
 import java.io.IOException;
+import java.sql.SQLException;
 
 public class Main  extends Application {
     private Stage stage;
@@ -18,16 +22,55 @@ public class Main  extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         this.stage = stage;
-        // start the LogIn process here.
-        // if it succeeds in creating the DatabaseManager, we can launch the main app
-        // if it fails, notify the user so that they can try again, or quit.
-        // The login frame should call back somehow to notify either way, which will either close
-        // the application or run showMainApp.
+        
+        // Show the database login dialog
+        showLoginDialog();
+    }
 
-        // showLoginDialog();
-
-        // for basic UI testing, I'm skipping to load the main app
-        showMainApp();
+    private void showLoginDialog() {
+        DialogUtils.DatabaseCredentials credentials = DialogUtils.showDatabaseLoginDialog();
+        
+        if (credentials == null) {
+            // User cancelled the dialog
+            quit();
+            return;
+        }
+        
+        try {
+            // Try to initialize the database connection with the provided credentials
+            DatabaseManager.initialize(credentials);
+            
+            // If successful, show the main application
+            showMainApp();
+            
+        } catch (SQLException e) {
+            // Show error dialog and ask if user wants to retry
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Database Connection Error");
+            alert.setHeaderText("Failed to connect to database");
+            alert.setContentText("Error: " + e.getMessage() + "\n\nPlease check your connection details and try again.");
+            ButtonType retryButton = new ButtonType("Retry");
+            ButtonType exitButton = new ButtonType("Exit");
+            alert.getButtonTypes().setAll(retryButton, exitButton);
+            
+            alert.showAndWait().ifPresent(response -> {
+                if (response == retryButton) {
+                    // Show login dialog again
+                    showLoginDialog();
+                } else {
+                    // User chose to exit
+                    quit();
+                }
+            });
+        } catch (IOException e) {
+            // Error loading the main application
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Application Error");
+            alert.setHeaderText("Failed to load main application");
+            alert.setContentText("Error: " + e.getMessage());
+            alert.showAndWait();
+            quit();
+        }
     }
 
     private void showMainApp() throws IOException {
@@ -39,6 +82,7 @@ public class Main  extends Application {
     }
 
     private void quit() {
+        DatabaseManager.close();
         stage.close();
         Platform.exit();
         System.exit(0);
