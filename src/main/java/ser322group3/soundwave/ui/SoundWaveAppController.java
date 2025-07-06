@@ -6,7 +6,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -14,8 +13,11 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.stage.Stage;
 import ser322group3.soundwave.DatabaseManager;
+import ser322group3.soundwave.Main;
 import ser322group3.soundwave.queries.*;
+
 
 public class SoundWaveAppController {
     @FXML
@@ -23,15 +25,24 @@ public class SoundWaveAppController {
 
     @FXML
     public void onLogoutClick(ActionEvent actionEvent) {
-        // this needs to do three things:
-        //  1. it needs to close the database connection
-        //  2. it needs to close the current window
-        //  3. it needs to open the login dialog
+        try {
+            // 1. Close DB connection
+            DatabaseManager.closeConnection();
+
+            // 2. Get the stage
+            Stage stage = (Stage) mainTable.getScene().getWindow();
+
+            // 3. Show the login dialog again
+            Main.getInstance().returnToLogin();
+
+        } catch (Exception e) {
+            DialogUtils.showErrorDialog("Error during logout: " + e.getMessage());
+        }
     }
-    
+
     @FXML
     public void onQuitClick(ActionEvent actionEvent) {
-        Platform.exit();
+        Main.getInstance().quit();
     }
 
     @FXML
