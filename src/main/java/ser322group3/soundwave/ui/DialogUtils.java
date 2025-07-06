@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
@@ -46,9 +47,9 @@ public class DialogUtils {
             }
             textFields.add(textField);
 
-            grid.add(label, 0, i);
-            grid.add(textField, 1, i);
-        }
+                grid.add(label, 0, i);
+                grid.add(textField, 1, i);
+            }
 
         dialog.getDialogPane().setContent(grid);
         // set up built-in buttons
@@ -68,6 +69,38 @@ public class DialogUtils {
         // we return what was sent from the dialog, or nothing at all.
         return result.orElse(null);
     }
+
+    public static List<String> showParameterDialog(String title, List<String> fieldLabels, List<String> dropdownOptions, String headerText) {
+        Dialog<List<String>> dialog = new Dialog<>();
+        dialog.setTitle(title);
+        dialog.setHeaderText(headerText);
+
+        GridPane grid = new GridPane();
+        List<String> input = new ArrayList<>();
+        ComboBox<String> comboBox = new ComboBox<>();
+        Label label = new Label(fieldLabels.get(0));
+
+
+
+        comboBox.getItems().addAll(dropdownOptions);
+        grid.add(label, 0, 0);
+        grid.add(comboBox, 1, 0);
+        input.add(comboBox.getValue());
+
+
+        dialog.getDialogPane().setContent(grid);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        dialog.setResultConverter(buttonType -> {
+            if (buttonType == ButtonType.OK) {
+                return input;
+            }
+            return null;
+        });
+
+        return dialog.showAndWait().orElse(null);
+    }
+
 
     /**
      * Creates an Error dialog that displays error information to the user.

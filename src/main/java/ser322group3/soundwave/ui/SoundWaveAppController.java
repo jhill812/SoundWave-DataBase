@@ -15,10 +15,8 @@ import javafx.scene.control.TableView;
 import javafx.stage.Stage;
 import ser322group3.soundwave.DatabaseManager;
 import ser322group3.soundwave.Main;
-import ser322group3.soundwave.queries.AlbumSongQueries;
-import ser322group3.soundwave.queries.ArtistQueries;
-import ser322group3.soundwave.queries.ArtistSongQueries;
-import ser322group3.soundwave.queries.MusicQueries;
+import ser322group3.soundwave.queries.*;
+
 
 public class SoundWaveAppController {
     @FXML
@@ -214,6 +212,65 @@ public class SoundWaveAppController {
                 DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
             } catch (NumberFormatException nfe) {
                 DialogUtils.showErrorDialog("Release Year must be a valid number.");
+            }
+        }
+    }
+
+    @FXML
+    public void albumByGenreOnClick(ActionEvent actionEvent) {
+        List<String> parameters = DialogUtils.showParameterDialog(
+                "Find Album by Genre",
+                Arrays.asList("Genre"),
+                "Enter Genre");
+        if (parameters != null && parameters.size() == 1) {
+            try {
+                List<List<String>> results = MusicQueries.findAlbumsByGenre(
+                        DatabaseManager.getConnection(),
+                        parameters.get(0) // Genre
+                );
+                populateMainTable(results);
+            } catch (SQLException sqle) {
+                DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
+            }
+        }
+    }
+
+    @FXML
+    public void albumByDecadeOnClick(ActionEvent actionEvent) {
+
+        List<String> parameters = DialogUtils.showParameterDialog(
+                "Find Album by Decade",
+                Arrays.asList("Decade"),
+                List.of("1990" , "2000" , "2010", "2020"),
+                "Select Decade");
+        if (parameters != null && parameters.size() == 1) {
+            try {
+                List<List<String>> results = AlbumQueries.findAlbumsByDecade(
+                        DatabaseManager.getConnection(),
+                        parameters.get(0) // Decade
+                );
+                populateMainTable(results);
+            } catch (SQLException sqle) {
+                DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
+            }
+        }
+    }
+
+    @FXML
+    public void artistByLabelOnClick(ActionEvent actionEvent) {
+        List<String> parameters = DialogUtils.showParameterDialog(
+                "Find Artist by Label",
+                Arrays.asList("Label Name"),
+                "Enter Label Name");
+        if (parameters != null && parameters.size() == 1) {
+            try {
+                List<List<String>> results = ArtistQueries.searchArtistsByLabel(
+                        DatabaseManager.getConnection(),
+                        parameters.get(0) // Label Name
+                );
+                populateMainTable(results);
+            } catch (SQLException sqle) {
+                DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
             }
         }
     }
