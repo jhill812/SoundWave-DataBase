@@ -1,9 +1,5 @@
 package ser322group3.soundwave.ui;
 
-import javafx.fxml.FXML;
-import javafx.scene.control.*;
-import javafx.scene.layout.GridPane;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -11,6 +7,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
+import ser322group3.soundwave.DatabaseManager;
 
 public class DialogUtils {
     /**
@@ -29,11 +36,16 @@ public class DialogUtils {
         GridPane grid = new GridPane();
         List<TextField> textFields = new ArrayList<>();
 
-            // arrange gridbox display
-            for (int i = 0; i < fieldLabels.size(); i++) {
-                Label label = new Label(fieldLabels.get(i));
-                TextField textField = new TextField();
-                textFields.add(textField);
+        // arrange gridbox display
+        for (int i = 0; i < fieldLabels.size(); i++) {
+            Label label = new Label(fieldLabels.get(i));
+            TextField textField;
+            if (fieldLabels.get(i).toLowerCase().contains("password")) {
+                textField = new PasswordField();
+            } else {
+                textField = new TextField();
+            }
+            textFields.add(textField);
 
                 grid.add(label, 0, i);
                 grid.add(textField, 1, i);
@@ -73,7 +85,6 @@ public class DialogUtils {
         comboBox.getItems().addAll(dropdownOptions);
         grid.add(label, 0, 0);
         grid.add(comboBox, 1, 0);
-        input.add(comboBox.getValue());
 
 
         dialog.getDialogPane().setContent(grid);
@@ -81,6 +92,7 @@ public class DialogUtils {
 
         dialog.setResultConverter(buttonType -> {
             if (buttonType == ButtonType.OK) {
+                input.add(comboBox.getValue());
                 return input;
             }
             return null;
@@ -143,5 +155,38 @@ public class DialogUtils {
 
         alert.getDialogPane().setContent(label);
         alert.showAndWait();
+    }
+
+    public static Boolean showLoginDialog() {
+        List<String> fields = List.of("Database Name", "Username", "Password");
+        List<String> input = showParameterDialog("Login to SoundWave", fields, "Enter database credentials below:");
+
+        if (input == null || input.size() < 3) {
+            return null; // user cancelled
+        }
+
+        String db = input.get(0).trim();
+        String user = input.get(1).trim();
+        String pass = input.get(2);
+        String url = "jdbc:mysql://localhost:3306/" + db;
+
+        boolean connected = DatabaseManager.initialize(url, user, pass);
+
+        if (!connected) {
+            String error = DatabaseManager.getLastError().toLowerCase();
+
+            if (error.contains("access denied")) {
+                showErrorDialog("Incorrect username or password.");
+            } else if (error.contains("unknown database")) {
+                showErrorDialog("The database '" + db + "' doesn't exist.");
+            } else if (error.contains("communications link failure")) {
+                showErrorDialog("Could not connect to MySQL server on localhost:3306.");
+            } else {
+                showErrorDialog("Connection failed:\n" + error);
+            }
+             return false;
+        }
+
+        return true;
     }
 }
