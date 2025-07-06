@@ -4,7 +4,7 @@
 -- Create ARTIST table
 CREATE TABLE ARTIST
 (
-    ArtistID        INTEGER PRIMARY KEY,
+    ArtistID        INTEGER PRIMARY KEY AUTO_INCREMENT,
     Name            TEXT NOT NULL CHECK (LENGTH(Name) > 0),
     Bio             TEXT,
     EstablishedYear INTEGER CHECK (EstablishedYear BETWEEN 1920 AND 2030)
@@ -13,7 +13,7 @@ CREATE TABLE ARTIST
 -- Create ALBUM table
 CREATE TABLE ALBUM
 (
-    AlbumID     INTEGER PRIMARY KEY,
+    AlbumID     INTEGER PRIMARY KEY AUTO_INCREMENT,
     Title       TEXT NOT NULL CHECK (LENGTH(Title) > 0),
     ReleaseDate DATE
 );
@@ -21,7 +21,7 @@ CREATE TABLE ALBUM
 -- Create SONG table
 CREATE TABLE SONG
 (
-    SongID   INTEGER PRIMARY KEY,
+    SongID   INTEGER PRIMARY KEY AUTO_INCREMENT,
     Title    TEXT NOT NULL CHECK (LENGTH(Title) > 0),
     Duration INTEGER CHECK (Duration > 0)
 );
@@ -29,7 +29,7 @@ CREATE TABLE SONG
 -- Create LABEL table
 CREATE TABLE LABEL
 (
-    LabelID     INTEGER PRIMARY KEY,
+    LabelID     INTEGER PRIMARY KEY AUTO_INCREMENT,
     Name        TEXT NOT NULL CHECK (LENGTH(Name) > 0),
     Country     TEXT CHECK (LENGTH(Country) <= 58), -- ISO max length
     FoundedYear INTEGER CHECK (FoundedYear BETWEEN 1920 AND 2030)
@@ -38,7 +38,7 @@ CREATE TABLE LABEL
 -- Create GENRE table
 CREATE TABLE GENRE
 (
-    GenreID     INTEGER PRIMARY KEY,
+    GenreID     INTEGER PRIMARY KEY AUTO_INCREMENT,
     Name        TEXT NOT NULL CHECK (LENGTH(Name) > 0),
     Description TEXT
 );

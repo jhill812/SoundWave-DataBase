@@ -47,7 +47,7 @@
   <children>
     <MenuBar prefHeight="65.0" prefWidth="682.0" VBox.vgrow="NEVER">
       <menus>
-        <Menu mnemonicParsing="false" text="File">
+            <Menu mnemonicParsing="false" text="File">
           <items>
               <MenuItem mnemonicParsing="false" text="Log Out"
                         onAction="#onLogoutClick"/>
@@ -103,6 +103,12 @@
                                   onAction="#albumsByLabelOnClick"/>
                      </items>
                   </Menu>
+              </items>
+            </Menu>
+            <Menu mnemonicParsing="false" text="Create">
+              <items>
+                <MenuItem mnemonicParsing="false" text="Create Artist"
+                          onAction="#createArtistOnClick"/>
               </items>
             </Menu>
             <Menu mnemonicParsing="false" text="Help">

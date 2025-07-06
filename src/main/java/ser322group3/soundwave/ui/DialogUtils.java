@@ -144,4 +144,11 @@ public class DialogUtils {
         alert.getDialogPane().setContent(label);
         alert.showAndWait();
     }
+
+    public static void showSuccessDialog(String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Success");
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
 }
