@@ -44,7 +44,7 @@ public class AlbumQueries {
                 JOIN PUBLISHES ON ALBUM.AlbumID = PUBLISHES.AlbumID
                 JOIN LABEL ON PUBLISHES.LabelID = LABEL.LabelID
                 WHERE
-                    CAST(STRFTIME('%Y', ALBUM.ReleaseDate) AS INTEGER) BETWEEN ? AND ?
+                    YEAR(ALBUM.ReleaseDate) BETWEEN ? AND ?
                 GROUP BY ALBUM.AlbumID, ALBUM.Title, ARTIST.Name, ALBUM.ReleaseDate, LABEL.Name;
                 
                 """;

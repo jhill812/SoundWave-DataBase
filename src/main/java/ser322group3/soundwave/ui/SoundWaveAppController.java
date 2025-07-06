@@ -4,7 +4,6 @@ import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.List;
 
-import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -39,11 +38,9 @@ public class SoundWaveAppController {
         }
     }
 
-    
-    
     @FXML
     public void onQuitClick(ActionEvent actionEvent) {
-        Platform.exit();
+        Main.getInstance().quit();
     }
 
     @FXML

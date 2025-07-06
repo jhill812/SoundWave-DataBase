@@ -85,7 +85,6 @@ public class DialogUtils {
         comboBox.getItems().addAll(dropdownOptions);
         grid.add(label, 0, 0);
         grid.add(comboBox, 1, 0);
-        input.add(comboBox.getValue());
 
 
         dialog.getDialogPane().setContent(grid);
@@ -93,6 +92,7 @@ public class DialogUtils {
 
         dialog.setResultConverter(buttonType -> {
             if (buttonType == ButtonType.OK) {
+                input.add(comboBox.getValue());
                 return input;
             }
             return null;

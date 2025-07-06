@@ -23,15 +23,7 @@ public class Main  extends Application {
         this.stage = stage;
         instance = this;
 
-         // Loop until successful login or quit
-        stage.hide();
-        while (true) {
-            boolean loggedIn = DialogUtils.showLoginDialog();
-            if (loggedIn) {
-                showMainApp();
-                return;
-            }
-        }
+        logIn();
     }
 
     private void showMainApp() throws IOException {
@@ -45,6 +37,12 @@ public class Main  extends Application {
     
     public void returnToLogin() {
         stage.hide();
+        logIn();
+    }
+
+    // refactored out to have a unified logIn method. This one was pulled from returnToLogin, which
+    // had correct handling of NULL values returned from showLoginDialog.
+    private void logIn() {
         while (true) {
             Boolean success = DialogUtils.showLoginDialog();
             if (Boolean.TRUE.equals(success)) {
@@ -67,14 +65,19 @@ public class Main  extends Application {
     }
 
     public void setStage(Stage stage) {
-    this.stage = stage;
+        this.stage = stage;
     }
 
-    private void quit() {
+    public void quit() {
         DatabaseManager.closeConnection();
         stage.close();
         Platform.exit();
         System.exit(0);
+    }
+
+    @Override
+    public void stop() {
+        DatabaseManager.closeConnection();
     }
     
 }
