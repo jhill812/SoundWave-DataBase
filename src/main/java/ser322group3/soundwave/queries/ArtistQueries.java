@@ -12,8 +12,45 @@ import java.sql.PreparedStatement;
  * Queries on Artists
  */
 public class ArtistQueries {
-    public static List<List<String>> findAllArtists(Connection conn) { return null; }
+    /**
+     * Lists all Artists stored in the database.
+     * <br><b>Implementation based on SQL query 1</b>
+     * @param conn Connection object to the MySQL database
+     * @return 2d list of the representative data.
+     * The columns returned are in order: Artist ID, Artist Name, Bio, Established Date
+     */
+    public static List<List<String>> findAllArtists(Connection conn) throws SQLException {
+        String sql = """
+                SELECT ArtistID, Name, Bio, EstablishedDate
+                FROM ARTIST
+                ORDER BY Name
+                """;
+        List<List<String>> results = new ArrayList<>();
+        List<String> header = Arrays.asList(
+                "Artist ID", "Artist Name", 
+                "Bio", "Established Date");
+        results.add(header);
+
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    List<String> row = new ArrayList<>();
+                    row.add(String.valueOf(rs.getInt("ArtistID")));
+                    row.add(rs.getString("Name"));
+                    row.add(rs.getString("Bio"));
+                    row.add(rs.getString("EstablishedDate"));
+                    results.add(row);
+                }
+            }
+        } catch (SQLException sqle) {
+            throw new SQLException("Error finding all artists: " + sqle.getMessage());
+        }
+
+        return results;
+    }
+    
     public static List<List<String>> findArtistByName(Connection conn, String name) { return null; }
+    
     public static boolean insertArtist(Connection conn, String name, String bio, String establishedDate) { return false; }
     public static boolean deleteArtist(Connection conn, String name) { return false; }
     public static boolean updateArtist(Connection conn, String name, String bio, String establishedDate) { return false; }

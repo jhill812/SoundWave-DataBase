@@ -261,4 +261,37 @@ public class SoundWaveAppController {
         }
     }
 
+    @FXML
+    public void listAllArtistsOnClick(ActionEvent actionEvent) {
+        try {
+            List<List<String>> results = ArtistQueries.findAllArtists(
+                    DatabaseManager.getConnection());
+            populateMainTable(results);
+        } catch (SQLException sqle) {
+            DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
+        }
+    }
+
+    @FXML
+    public void genresByAlbumCountOnClick(ActionEvent actionEvent) {
+        try {
+            List<List<String>> results = GenreQueries.findGenresByAlbumCount(
+                    DatabaseManager.getConnection());
+            populateMainTable(results);
+        } catch (SQLException sqle) {
+            DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
+        }
+    }
+
+    @FXML
+    public void songsShorterThan2MinutesOnClick(ActionEvent actionEvent) {
+        try {
+            List<List<String>> results = SongQueries.findSongsShorterThan2Minutes(
+                    DatabaseManager.getConnection());
+            populateMainTable(results);
+        } catch (SQLException sqle) {
+            DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
+        }
+    }
+
 }
