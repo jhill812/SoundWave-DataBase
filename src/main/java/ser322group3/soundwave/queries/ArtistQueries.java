@@ -48,6 +48,33 @@ public class ArtistQueries {
 
         return results;
     }
+
+    /**
+     * Internal query to get Artist Names with IDs for CrUD lookups
+     * @param conn Connection to the SQL database
+     * @return List of Lists of ArtistIDs paired with Artist Names
+     */
+    public static List<List<String>> getAllArtistsWithIds(Connection conn) throws SQLException {
+        String sql = """
+                SELECT ArtistID, Name
+                FROM ARTIST
+                ORDER BY Name
+                """;
+        List<List<String>> results = new ArrayList<>();
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    List<String> row = new ArrayList<>();
+                    row.add(String.valueOf(rs.getInt("ArtistID")));
+                    row.add(rs.getString("Name"));
+                    results.add(row);
+                }
+            }
+        } catch (SQLException sqle) {
+            throw new SQLException("Error finding all artists: " + sqle.getMessage());
+        }
+        return results;
+    }
     
     public static List<List<String>> findArtistByName(Connection conn, String name) { return null; }
     
@@ -70,7 +97,7 @@ public class ArtistQueries {
     }
 
     public static boolean deleteArtist(Connection conn, String name) { return false; }
-    public static boolean updateArtistBio(Connection conn, int id, String bio, String establishedDate) {
+    public static boolean updateArtistBio(Connection conn, int id, String bio) {
         return false;
     }
 

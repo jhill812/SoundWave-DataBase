@@ -2,7 +2,9 @@ package ser322group3.soundwave.ui;
 
 import java.sql.SQLException;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
@@ -143,6 +145,40 @@ public class SoundWaveAppController {
             } catch (SQLException sqle) {
                 DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
             }
+        }
+    }
+
+    @FXML
+    public void updateArtistBioOnClick(ActionEvent actionEvent) {
+        try {
+            // get artistIDs paired with Names
+            List<List<String>> artists = ArtistQueries.getAllArtistsWithIds(DatabaseManager.getConnection());
+            Map<String, Integer> artistOptions = new HashMap<>();
+            // map them
+            for (List<String> artist : artists) {
+                int id = Integer.parseInt(artist.get(0));
+                String name = artist.get(1);
+                artistOptions.put(name, id);
+            }
+            // present them
+            List<String> results = DialogUtils.showParameterDialogWithIdMappedDropdown(
+                    "Update Artist Bio",
+                    "Select an artist and enter a new biography:",
+                    Arrays.asList("New Bio:"),
+                    artistOptions,
+                    "Artist:");
+            if (results != null && results.size() >= 2) {
+                int artistId = Integer.parseInt(results.get(0));
+                String newBio = results.get(1);
+
+                boolean success = ArtistQueries.updateArtistBio(
+                        DatabaseManager.getConnection(), artistId, newBio);
+                if (success) {
+                    DialogUtils.showSuccessDialog("Artist updated successfully!");
+                }
+            }
+        } catch (SQLException sqle) {
+            DialogUtils.showErrorDialog("Update error: " + sqle.getMessage());
         }
     }
 
