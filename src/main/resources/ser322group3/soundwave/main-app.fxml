@@ -40,6 +40,7 @@
 <?import javafx.scene.control.SeparatorMenuItem?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
@@ -126,6 +127,8 @@
         <Label text="Browse Table:" style="-fx-font-weight: bold; -fx-font-size: 14px;" />
         <ComboBox fx:id="tableSelector" prefWidth="200.0" promptText="Select a table to browse" 
                   onAction="#onTableSelectionChange"/>
+        <Button fx:id="insertButton" text="Insert New Record" onAction="#onInsertButtonClick" 
+                style="-fx-background-color: #4CAF50; -fx-text-fill: white;" />
       </children>
     </HBox>
     <AnchorPane maxHeight="-1.0" maxWidth="-1.0" prefHeight="-1.0" prefWidth="-1.0" VBox.vgrow="ALWAYS">

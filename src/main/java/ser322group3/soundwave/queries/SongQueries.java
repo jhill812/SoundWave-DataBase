@@ -14,7 +14,31 @@ import java.sql.PreparedStatement;
  * Queries on Songs
  */
 public class SongQueries {
-    public static boolean addSong(Connection conn, String title, int duration) { return false; }
+    public static boolean addSong(Connection conn, String title, int duration) { 
+        try {
+            // Get the next available SongID
+            int nextId = 1;
+            String maxIdSql = "SELECT COALESCE(MAX(SongID), 0) + 1 FROM SONG";
+            try (PreparedStatement maxStmt = conn.prepareStatement(maxIdSql);
+                 ResultSet rs = maxStmt.executeQuery()) {
+                if (rs.next()) {
+                    nextId = rs.getInt(1);
+                }
+            }
+            
+            // Insert the new song
+            String sql = "INSERT INTO SONG (SongID, Title, Duration) VALUES (?, ?, ?)";
+            try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+                stmt.setInt(1, nextId);
+                stmt.setString(2, title);
+                stmt.setInt(3, duration);
+                return stmt.executeUpdate() > 0;
+            }
+        } catch (SQLException e) {
+            System.err.println("Error adding song: " + e.getMessage());
+            return false;
+        }
+    }
     public static boolean removeSong(Connection conn, int songId) { return false; }
     public static boolean updateSong(Connection conn, int songId, String title, int duration) { return false; }
 

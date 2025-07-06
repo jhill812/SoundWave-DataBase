@@ -17,7 +17,31 @@ public class AlbumQueries {
     public static List<Album> findAllAlbums(Connection conn) { return null; }
     public static Album findAlbumByName(Connection conn, String name) { return null; }
     public static List<Album> findAlbumsByArtist(Connection conn, String artistName) { return null; }
-    public static boolean addAlbum(Connection conn, String title, String releaseDate) { return false; }
+    public static boolean addAlbum(Connection conn, String title, String releaseDate) { 
+        try {
+            // Get the next available AlbumID
+            int nextId = 1;
+            String maxIdSql = "SELECT COALESCE(MAX(AlbumID), 0) + 1 FROM ALBUM";
+            try (PreparedStatement maxStmt = conn.prepareStatement(maxIdSql);
+                 ResultSet rs = maxStmt.executeQuery()) {
+                if (rs.next()) {
+                    nextId = rs.getInt(1);
+                }
+            }
+            
+            // Insert the new album
+            String sql = "INSERT INTO ALBUM (AlbumID, Title, ReleaseDate) VALUES (?, ?, ?)";
+            try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+                stmt.setInt(1, nextId);
+                stmt.setString(2, title);
+                stmt.setString(3, releaseDate);
+                return stmt.executeUpdate() > 0;
+            }
+        } catch (SQLException e) {
+            System.err.println("Error adding album: " + e.getMessage());
+            return false;
+        }
+    }
     public static boolean deleteAlbum(Connection conn, String title) { return false; }
     public static boolean updateAlbum(Connection conn, String title, String releaseDate) { return false; }
 

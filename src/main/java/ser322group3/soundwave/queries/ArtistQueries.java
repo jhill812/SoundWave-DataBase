@@ -36,7 +36,32 @@ public class ArtistQueries {
         return results;
     }
     public static List<List<String>> findArtistByName(Connection conn, String name) { return null; }
-    public static boolean insertArtist(Connection conn, String name, String bio, String establishedDate) { return false; }
+    public static boolean insertArtist(Connection conn, String name, String bio, String establishedDate) { 
+        try {
+            // Get the next available ArtistID
+            int nextId = 1;
+            String maxIdSql = "SELECT COALESCE(MAX(ArtistID), 0) + 1 FROM ARTIST";
+            try (PreparedStatement maxStmt = conn.prepareStatement(maxIdSql);
+                 ResultSet rs = maxStmt.executeQuery()) {
+                if (rs.next()) {
+                    nextId = rs.getInt(1);
+                }
+            }
+            
+            // Insert the new artist
+            String sql = "INSERT INTO ARTIST (ArtistID, Name, Bio, EstablishedYear) VALUES (?, ?, ?, ?)";
+            try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+                stmt.setInt(1, nextId);
+                stmt.setString(2, name);
+                stmt.setString(3, bio);
+                stmt.setString(4, establishedDate);
+                return stmt.executeUpdate() > 0;
+            }
+        } catch (SQLException e) {
+            System.err.println("Error adding artist: " + e.getMessage());
+            return false;
+        }
+    }
     public static boolean deleteArtist(Connection conn, String name) { return false; }
     public static boolean updateArtist(Connection conn, String name, String bio, String establishedDate) { return false; }
 

@@ -14,7 +14,31 @@ import java.sql.PreparedStatement;
  * Queries on genres
  */
 public class GenreQueries {
-    public static boolean addGenre(Connection conn, String name, String description) { return false; }
+    public static boolean addGenre(Connection conn, String name, String description) { 
+        try {
+            // Get the next available GenreID
+            int nextId = 1;
+            String maxIdSql = "SELECT COALESCE(MAX(GenreID), 0) + 1 FROM GENRE";
+            try (PreparedStatement maxStmt = conn.prepareStatement(maxIdSql);
+                 ResultSet rs = maxStmt.executeQuery()) {
+                if (rs.next()) {
+                    nextId = rs.getInt(1);
+                }
+            }
+            
+            // Insert the new genre
+            String sql = "INSERT INTO GENRE (GenreID, Name, Description) VALUES (?, ?, ?)";
+            try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+                stmt.setInt(1, nextId);
+                stmt.setString(2, name);
+                stmt.setString(3, description);
+                return stmt.executeUpdate() > 0;
+            }
+        } catch (SQLException e) {
+            System.err.println("Error adding genre: " + e.getMessage());
+            return false;
+        }
+    }
     public static boolean removeGenre(Connection conn, int genreId, String name, String description) { return false; }
     public static boolean updateGenre(Connection conn, int genreId, String name, String description) { return false; }
     public List<Genre> findAllGenres(Connection conn) { return null; }

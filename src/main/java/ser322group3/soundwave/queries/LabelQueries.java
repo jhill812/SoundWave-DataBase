@@ -14,7 +14,32 @@ import java.sql.PreparedStatement;
  * Queries on Labels
  */
 public class LabelQueries {
-    public static boolean addLabel(Connection conn, String name, String Country, int foundedYear) { return false; }
+    public static boolean addLabel(Connection conn, String name, String Country, int foundedYear) { 
+        try {
+            // Get the next available LabelID
+            int nextId = 1;
+            String maxIdSql = "SELECT COALESCE(MAX(LabelID), 0) + 1 FROM LABEL";
+            try (PreparedStatement maxStmt = conn.prepareStatement(maxIdSql);
+                 ResultSet rs = maxStmt.executeQuery()) {
+                if (rs.next()) {
+                    nextId = rs.getInt(1);
+                }
+            }
+            
+            // Insert the new label
+            String sql = "INSERT INTO LABEL (LabelID, Name, Country, FoundedYear) VALUES (?, ?, ?, ?)";
+            try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+                stmt.setInt(1, nextId);
+                stmt.setString(2, name);
+                stmt.setString(3, Country);
+                stmt.setInt(4, foundedYear);
+                return stmt.executeUpdate() > 0;
+            }
+        } catch (SQLException e) {
+            System.err.println("Error adding label: " + e.getMessage());
+            return false;
+        }
+    }
     public static boolean removeLabel(Connection conn, int labelId, String name, String Country, int foundedYear) { return false; }
     public static boolean updateLabel(Connection conn, int labelId, String name, String Country, int foundedYear) { return false; }
     public List<Label> findAllLabels(Connection conn) { return null; }

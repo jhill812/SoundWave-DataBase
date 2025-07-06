@@ -14,6 +14,7 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.Button;
 import ser322group3.soundwave.DatabaseManager;
 import ser322group3.soundwave.queries.*;
 
@@ -26,6 +27,11 @@ public class SoundWaveAppController implements Initializable {
     
     @FXML
     private ComboBox<String> tableSelector;
+    
+    @FXML
+    private Button insertButton;
+    
+    private boolean viewingMainTable = true;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -46,8 +52,110 @@ public class SoundWaveAppController implements Initializable {
     public void onTableSelectionChange(ActionEvent actionEvent) {
         String selectedTable = tableSelector.getValue();
         if (selectedTable != null) {
+            viewingMainTable = true;
+            insertButton.setVisible(true);
             loadTableData(selectedTable);
         }
+    }
+
+    @FXML
+    public void onInsertButtonClick(ActionEvent actionEvent) {
+        String selectedTable = tableSelector.getValue();
+        if (selectedTable == null || !viewingMainTable) return;
+        
+        try {
+            boolean success = switch (selectedTable) {
+                case "Albums" -> showInsertAlbumDialog();
+                case "Artists" -> showInsertArtistDialog();
+                case "Songs" -> showInsertSongDialog();
+                case "Genres" -> showInsertGenreDialog();
+                case "Labels" -> showInsertLabelDialog();
+                default -> false;
+            };
+            
+            if (success) {
+                loadTableData(selectedTable); // Refresh the table
+            }
+        } catch (Exception e) {
+            DialogUtils.showErrorDialog("Error inserting record: " + e.getMessage());
+        }
+    }
+
+    private boolean showInsertAlbumDialog() throws SQLException {
+        List<String> parameters = DialogUtils.showParameterDialog(
+            "Insert New Album",
+            Arrays.asList("Title", "Release Date (YYYY-MM-DD)"),
+            "Enter album details");
+        
+        if (parameters != null && parameters.size() == 2) {
+            return AlbumQueries.addAlbum(DatabaseManager.getConnection(), 
+                parameters.get(0), parameters.get(1));
+        }
+        return false;
+    }
+
+    private boolean showInsertArtistDialog() throws SQLException {
+        List<String> parameters = DialogUtils.showParameterDialog(
+            "Insert New Artist",
+            Arrays.asList("Name", "Bio", "Established Year"),
+            "Enter artist details");
+        
+        if (parameters != null && parameters.size() == 3) {
+            return ArtistQueries.insertArtist(DatabaseManager.getConnection(), 
+                parameters.get(0), parameters.get(1), parameters.get(2));
+        }
+        return false;
+    }
+
+    private boolean showInsertSongDialog() throws SQLException {
+        List<String> parameters = DialogUtils.showParameterDialog(
+            "Insert New Song",
+            Arrays.asList("Title", "Duration (seconds)"),
+            "Enter song details");
+        
+        if (parameters != null && parameters.size() == 2) {
+            try {
+                int duration = Integer.parseInt(parameters.get(1));
+                return SongQueries.addSong(DatabaseManager.getConnection(), 
+                    parameters.get(0), duration);
+            } catch (NumberFormatException e) {
+                DialogUtils.showErrorDialog("Duration must be a valid number.");
+                return false;
+            }
+        }
+        return false;
+    }
+
+    private boolean showInsertGenreDialog() throws SQLException {
+        List<String> parameters = DialogUtils.showParameterDialog(
+            "Insert New Genre",
+            Arrays.asList("Name", "Description"),
+            "Enter genre details");
+        
+        if (parameters != null && parameters.size() == 2) {
+            return GenreQueries.addGenre(DatabaseManager.getConnection(), 
+                parameters.get(0), parameters.get(1));
+        }
+        return false;
+    }
+
+    private boolean showInsertLabelDialog() throws SQLException {
+        List<String> parameters = DialogUtils.showParameterDialog(
+            "Insert New Label",
+            Arrays.asList("Name", "Country", "Founded Year"),
+            "Enter label details");
+        
+        if (parameters != null && parameters.size() == 3) {
+            try {
+                int foundedYear = Integer.parseInt(parameters.get(2));
+                return LabelQueries.addLabel(DatabaseManager.getConnection(), 
+                    parameters.get(0), parameters.get(1), foundedYear);
+            } catch (NumberFormatException e) {
+                DialogUtils.showErrorDialog("Founded Year must be a valid number.");
+                return false;
+            }
+        }
+        return false;
     }
 
     private void loadTableData(String tableName) {
@@ -141,6 +249,8 @@ public class SoundWaveAppController implements Initializable {
             try {
                 List<List<String>> results = MusicQueries.findAlbumsWithArtists(
                         DatabaseManager.getConnection(), parameters.get(0));
+                viewingMainTable = false;
+                insertButton.setVisible(false);
                 populateMainTable(results);
             } catch (SQLException sqle) {
                 DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
@@ -158,6 +268,8 @@ public class SoundWaveAppController implements Initializable {
             try {
                 List<List<String>> results = MusicQueries.findSongsByGenre(
                         DatabaseManager.getConnection(), parameters.get(0));
+                viewingMainTable = false;
+                insertButton.setVisible(false);
                 populateMainTable(results);
             } catch (SQLException sqle) {
                 DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
@@ -175,6 +287,8 @@ public class SoundWaveAppController implements Initializable {
             try {
                 List<List<String>> results = MusicQueries.findAlbumsByLabel(
                         DatabaseManager.getConnection(), parameters.get(0));
+                viewingMainTable = false;
+                insertButton.setVisible(false);
                 populateMainTable(results);
             } catch (SQLException sqle) {
                 DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
@@ -192,6 +306,8 @@ public class SoundWaveAppController implements Initializable {
             try {
                 List<List<String>> results = ArtistQueries.searchArtistsWithStats(
                         DatabaseManager.getConnection(), parameters.get(0));
+                viewingMainTable = false;
+                insertButton.setVisible(false);
                 populateMainTable(results);
             } catch (SQLException sqle) {
                 DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
@@ -231,6 +347,8 @@ public class SoundWaveAppController implements Initializable {
             try {
                 List<List<String>> results = ArtistSongQueries.findSongsByArtist(
                         DatabaseManager.getConnection(), parameters.get(0));
+                viewingMainTable = false;
+                insertButton.setVisible(false);
                 populateMainTable(results);
             } catch (SQLException sqle) {
                 DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
@@ -248,6 +366,8 @@ public class SoundWaveAppController implements Initializable {
             try {
                 List<List<String>> results = ArtistSongQueries.findArtistsBySong(
                         DatabaseManager.getConnection(), parameters.get(0));
+                viewingMainTable = false;
+                insertButton.setVisible(false);
                 populateMainTable(results);
             } catch (SQLException sqle) {
                 DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
@@ -268,6 +388,8 @@ public class SoundWaveAppController implements Initializable {
                         parameters.get(0),  // Album Title
                         Integer.parseInt(parameters.get(1))  // Release Year
                 );
+                viewingMainTable = false;
+                insertButton.setVisible(false);
                 populateMainTable(results);
             } catch (SQLException sqle) {
                 DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
@@ -289,6 +411,8 @@ public class SoundWaveAppController implements Initializable {
                         DatabaseManager.getConnection(),
                         parameters.get(0) // Genre
                 );
+                viewingMainTable = false;
+                insertButton.setVisible(false);
                 populateMainTable(results);
             } catch (SQLException sqle) {
                 DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
@@ -310,6 +434,8 @@ public class SoundWaveAppController implements Initializable {
                         DatabaseManager.getConnection(),
                         parameters.get(0) // Decade
                 );
+                viewingMainTable = false;
+                insertButton.setVisible(false);
                 populateMainTable(results);
             } catch (SQLException sqle) {
                 DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
@@ -329,6 +455,8 @@ public class SoundWaveAppController implements Initializable {
                         DatabaseManager.getConnection(),
                         parameters.get(0) // Label Name
                 );
+                viewingMainTable = false;
+                insertButton.setVisible(false);
                 populateMainTable(results);
             } catch (SQLException sqle) {
                 DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
@@ -341,6 +469,8 @@ public class SoundWaveAppController implements Initializable {
         try {
             List<List<String>> results = ArtistQueries.findAllArtists(
                     DatabaseManager.getConnection());
+            viewingMainTable = false;
+            insertButton.setVisible(false);
             populateMainTable(results);
         } catch (SQLException sqle) {
             DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
@@ -352,6 +482,8 @@ public class SoundWaveAppController implements Initializable {
         try {
             List<List<String>> results = GenreQueries.findGenresByAlbumCount(
                     DatabaseManager.getConnection());
+            viewingMainTable = false;
+            insertButton.setVisible(false);
             populateMainTable(results);
         } catch (SQLException sqle) {
             DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
@@ -363,6 +495,8 @@ public class SoundWaveAppController implements Initializable {
         try {
             List<List<String>> results = SongQueries.findSongsShorterThan2Minutes(
                     DatabaseManager.getConnection());
+            viewingMainTable = false;
+            insertButton.setVisible(false);
             populateMainTable(results);
         } catch (SQLException sqle) {
             DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
