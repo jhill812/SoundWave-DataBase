@@ -97,8 +97,23 @@ public class ArtistQueries {
     }
 
     public static boolean deleteArtist(Connection conn, String name) { return false; }
-    public static boolean updateArtistBio(Connection conn, int id, String bio) {
-        return false;
+
+    public static boolean updateArtistBio(Connection conn, int id, String bio) throws SQLException {
+        String sql = """
+                UPDATE ARTIST
+                SET Bio = ?
+                WHERE ArtistID = ?
+                """;
+
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, bio);
+            stmt.setInt(2, id);
+
+            int rowsAffected = stmt.executeUpdate();
+            return rowsAffected > 0;
+        } catch (SQLException sqle) {
+            throw new SQLException("Error updating artist bio: " + sqle.getMessage());
+        }
     }
 
     /**
