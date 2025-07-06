@@ -135,6 +135,28 @@ public class SoundWaveAppController {
         }
     }
 
+    @FXML
+    public void createArtistOnClick(ActionEvent actionEvent) {
+        List<String> parameters = DialogUtils.showParameterDialog(
+                "Create new Artist",
+                Arrays.asList("Artist Name", "Artist Bio", "Established Year"),
+                "");
+        if (parameters != null && !parameters.isEmpty()) {
+            try {
+                boolean result = ArtistQueries.insertArtist(
+                        DatabaseManager.getConnection(), parameters.get(0),
+                        parameters.get(1), parameters.get(2));
+                if (result) {
+                    DialogUtils.showSuccessDialog("Artist added successfully!");
+                } else {
+                    DialogUtils.showErrorDialog("Internal Artist Error");
+                }
+            } catch (SQLException sqle) {
+                DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
+            }
+        }
+    }
+
     public void populateMainTable(List<List<String>> resultsWithHeaders) {
         if (resultsWithHeaders == null || resultsWithHeaders.isEmpty()) return;
 

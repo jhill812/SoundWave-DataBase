@@ -157,6 +157,14 @@ public class DialogUtils {
         alert.showAndWait();
     }
 
+
+    public static void showSuccessDialog(String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Success");
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+                                
     public static Boolean showLoginDialog() {
         List<String> fields = List.of("Database Name", "Username", "Password");
         List<String> input = showParameterDialog("Login to SoundWave", fields, "Enter database credentials below:");
@@ -186,7 +194,6 @@ public class DialogUtils {
             }
              return false;
         }
-
         return true;
     }
 }

@@ -21,7 +21,7 @@ public class ArtistQueries {
      */
     public static List<List<String>> findAllArtists(Connection conn) throws SQLException {
         String sql = """
-                SELECT ArtistID, Name, Bio, EstablishedDate
+                SELECT ArtistID, Name, Bio, EstablishedYear
                 FROM ARTIST
                 ORDER BY Name
                 """;
@@ -51,9 +51,28 @@ public class ArtistQueries {
     
     public static List<List<String>> findArtistByName(Connection conn, String name) { return null; }
     
-    public static boolean insertArtist(Connection conn, String name, String bio, String establishedDate) { return false; }
+    public static boolean insertArtist(Connection conn, String name, String bio, String establishedYear) throws SQLException {
+        String sql = """
+                INSERT INTO ARTIST (Name, Bio, EstablishedYear)
+                VALUES (?, ?, ?)
+                """;
+
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, name);
+            stmt.setString(2, bio);
+            stmt.setString(3, establishedYear);
+
+            int rowsAffected = stmt.executeUpdate();
+            return rowsAffected > 0;
+        } catch (SQLException e) {
+            throw new SQLException("Error inserting artist: " + e.getMessage());
+        }
+    }
+
     public static boolean deleteArtist(Connection conn, String name) { return false; }
-    public static boolean updateArtist(Connection conn, String name, String bio, String establishedDate) { return false; }
+    public static boolean updateArtistBio(Connection conn, int id, String bio, String establishedDate) {
+        return false;
+    }
 
     /**
      * Searches DB by Artist name pattern for general stats for the artist.
