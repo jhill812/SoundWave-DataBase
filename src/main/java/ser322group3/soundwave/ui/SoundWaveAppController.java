@@ -16,13 +16,7 @@ import javafx.scene.control.TableView;
 import javafx.stage.Stage;
 import ser322group3.soundwave.DatabaseManager;
 import ser322group3.soundwave.Main;
-import ser322group3.soundwave.queries.AlbumQueries;
-import ser322group3.soundwave.queries.AlbumSongQueries;
-import ser322group3.soundwave.queries.ArtistQueries;
-import ser322group3.soundwave.queries.ArtistSongQueries;
-import ser322group3.soundwave.queries.GenreQueries;
-import ser322group3.soundwave.queries.MusicQueries;
-import ser322group3.soundwave.queries.SongQueries;
+import ser322group3.soundwave.queries.*;
 
 
 public class SoundWaveAppController {
@@ -165,10 +159,14 @@ public class SoundWaveAppController {
         }
     }
 
-   @FXML
-public void deleteArtistOnClick(ActionEvent actionEvent) {
-    try {
-        // Step 1: Get all artists from the database
+    /**
+     * Refactored method for querying the database for Artist names + Ids, used in Update and
+     * Delete operations on artists. Used for internally mapping user-friendly names to DB-friendly
+     * ids.
+     * <br><b>hdathert</b>
+     * @return Map of Artist names mapped to ID integers
+     */
+    private Map<String, Integer> getArtistIdsMap() throws SQLException {
         List<List<String>> artists = ArtistQueries.getAllArtistsWithIds(DatabaseManager.getConnection());
         Map<String, Integer> artistOptions = new HashMap<>();
         for (List<String> artist : artists) {
@@ -176,42 +174,43 @@ public void deleteArtistOnClick(ActionEvent actionEvent) {
             String name = artist.get(1);
             artistOptions.put(name, id);
         }
-
-        // Step 2: Show dialog with dropdown
-        List<String> results = DialogUtils.showParameterDialogWithIdMappedDropdown(
-                "Delete Artist",
-                "Select an artist to permanently delete:",
-                List.of(),  // No additional text fields
-                artistOptions,
-                "Artist:");
-
-        // Step 3: Run delete if input is valid
-        if (results != null && !results.isEmpty()) {
-            int artistId = Integer.parseInt(results.get(0));
-            boolean success = ArtistQueries.deleteArtist(DatabaseManager.getConnection(), artistId);
-            if (success) {
-                DialogUtils.showSuccessDialog("Artist deleted successfully!");
-            } else {
-                DialogUtils.showErrorDialog("Artist could not be deleted.");
-            }
-        }
-
-    } catch (SQLException sqle) {
-        DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
+        return artistOptions;
     }
-}
+
+   @FXML
+    public void deleteArtistOnClick(ActionEvent actionEvent) {
+        try {
+            // Step 1: Get all artists from the database as a map
+            Map<String, Integer> artistOptions = getArtistIdsMap();
+
+            // Step 2: Show dialog with dropdown
+            List<String> results = DialogUtils.showParameterDialogWithIdMappedDropdown(
+                    "Delete Artist",
+                    "Select an artist to permanently delete:",
+                    List.of(),  // No additional text fields
+                    artistOptions,
+                    "Artist:");
+
+            // Step 3: Run delete if input is valid
+            if (results != null && !results.isEmpty()) {
+                int artistId = Integer.parseInt(results.get(0));
+                boolean success = ArtistQueries.deleteArtist(DatabaseManager.getConnection(), artistId);
+                if (success) {
+                    DialogUtils.showSuccessDialog("Artist deleted successfully!");
+                } else {
+                    DialogUtils.showErrorDialog("Artist could not be deleted.");
+                }
+            }
+
+        } catch (SQLException sqle) {
+            DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
+        }
+    }
 
     public void updateArtistBioOnClick(ActionEvent actionEvent) {
         try {
             // get artistIDs paired with Names
-            List<List<String>> artists = ArtistQueries.getAllArtistsWithIds(DatabaseManager.getConnection());
-            Map<String, Integer> artistOptions = new HashMap<>();
-            // map them
-            for (List<String> artist : artists) {
-                int id = Integer.parseInt(artist.get(0));
-                String name = artist.get(1);
-                artistOptions.put(name, id);
-            }
+            Map<String, Integer> artistOptions = getArtistIdsMap();
             // present them
             List<String> results = DialogUtils.showParameterDialogWithIdMappedDropdown(
                     "Update Artist Bio",

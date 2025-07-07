@@ -77,7 +77,16 @@ public class ArtistQueries {
     }
     
     public static List<List<String>> findArtistByName(Connection conn, String name) { return null; }
-    
+
+    /**
+     * Inserts a new artist into the DB. <br><b>hdathert</b>
+     * @param conn
+     * @param name
+     * @param bio
+     * @param establishedYear
+     * @return
+     * @throws SQLException
+     */
     public static boolean insertArtist(Connection conn, String name, String bio, String establishedYear) throws SQLException {
         String sql = """
                 INSERT INTO ARTIST (Name, Bio, EstablishedYear)
