@@ -78,7 +78,17 @@ Demonstrate some use cases
 
 ## 5. Clean Up
 
-Instructions for uninstalling the software.
+To remove SoundWave from your system, you'll need to clean up the database and
+then delete the project files.
+
+First, run the cleanup task from the root directory (where this README file is):
+
+`./gradlew deleteDB -Pusername=<my-sql-username> -Ppassword=<my-sql-password>`
+
+This will drop the database and remove all SoundWave data from your MySQL server.
+
+Once that's done, you can simply delete this entire project directory and you're
+all set!
 
 [Return to top](#ser322-group-3-project-soundwave)
 
