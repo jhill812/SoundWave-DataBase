@@ -9,38 +9,52 @@
 >
 > Summer C 2025
 
-Brief introduction
+This piece of software was made for SER322's group project, meant to demonstrate database
+design and implementation, as well as integration of a MySQL server in a Java application.
+It was created over the summer semester, roughly June 2025 to July 7, 2025.
+
+This document goes over the rough description of the project and domain space we designed our
+database around, discusses dependencies, installation instructions, use case examples, and then
+how to clean this project off of your system.
 
 ### Contents
 
 1. [Project Description](#1-project-description)
 2. [Dependencies](#2-dependencies)
 3. [Installation](#3-installation)
-4. [Useage](#4-usage)
+4. [Usage](#4-usage)
+5. [Clean Up](#5-clean-up)
 
 ## 1. Project Description
 
 What is this software about?
 
-[Return to top](#ser322-group-3-project-music-database)
+[Return to top](#ser322-group-3-project-soundwave)
 
 ---
 
 ## 2. Dependencies
 
-What is needed to run this software?
+The base dependencies are:
+- Java 17
+- MySQL running on localhost at port 3306
 
-[Return to top](#ser322-group-3-project-music-database)
+If for some reason `gradlew` does not work, here are the dependencies for the Java project:
+
+- JavaFX (Controls, FXML)
+- BootstrapFX 0.4.0
+- MySQL Connector for Java 8.0.33
+
+[Return to top](#ser322-group-3-project-soundwave)
 
 ---
 
 ## 3. Installation
 
-To set up the Soundwave environment, you must run via terminal the following:
+To set up the Soundwave environment, you must run via terminal the following from 
+the root directory (where this README file is):
 
 `./gradlew initDB -Pusername=<my-sql-username> -Ppassword=<my-sql-password>`
-
-> Note- this assumes that your MySQL server is running on localhost.
 
 This sets up the database, creates the tables, and populates the tables with 
 standard data.
@@ -49,7 +63,7 @@ After that is complete, you just need to run the application from gradlew!
 
 `./gradlew run`
 
-[Return to top](#ser322-group-3-project-music-database)
+[Return to top](#ser322-group-3-project-soundwave)
 
 ---
 
@@ -58,6 +72,14 @@ After that is complete, you just need to run the application from gradlew!
 What is the intended use of this software?  
 Demonstrate some use cases
 
-[Return to top](#ser322-group-3-project-music-database)
+[Return to top](#ser322-group-3-project-soundwave)
+
+---
+
+## 5. Clean Up
+
+Instructions for uninstalling the software.
+
+[Return to top](#ser322-group-3-project-soundwave)
 
 ---
