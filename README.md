@@ -27,7 +27,14 @@ how to clean this project off of your system.
 
 ## 1. Project Description
 
-What is this software about?
+The purpose of this software is to access a music database that contains information about
+artists, albums, songs, and music labels. There are many queries available to the user to access the information.
+
+The project includes a friendly UI to interact with the database. The menu includes the options for queries and to make
+changes to information in the database. The project also includes all necessary scripts to install and run a version of 
+the database. Please see section 3 for installation.
+
+A full run-through of the software has been documented and is available in section 4 of this document under SoundWave Demo.
 
 [Return to top](#ser322-group-3-project-soundwave)
 
@@ -69,8 +76,17 @@ After that is complete, you just need to run the application from gradlew!
 
 ## 4. Usage
 
-What is the intended use of this software?  
-Demonstrate some use cases
+
+Queries to the database can be made through dropdown menus and the table with selected information will be shown.
+
+Additionally, entries to the database can be created, updated, or deleted through the menu. 
+
+After selecting an option from the menu, a dialog box will appear to be filled out with the information you are requesting 
+from the database.
+
+For more information and to see examples of use of the program please see the following video:
+
+[SoundWave Demo](https://youtu.be/ryziwbJClr0)
 
 [Return to top](#ser322-group-3-project-soundwave)
 
