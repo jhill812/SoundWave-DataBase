@@ -71,6 +71,15 @@ public class DialogUtils {
         return result.orElse(null);
     }
 
+    /**
+     * Shows a parameter input dialog with the given field labels and description header.
+     * This implementation provides a dialog box with a dropdown menu instead of text field.
+     * @param title Dialog title
+     * @param fieldLabels Ordered list of labels for input fields
+     * @param dropdownOptions List of options for the dropdown menu.
+     * @param headerText Description header text for dialog box
+     * @return Ordered List of responses, or null if cancelled.
+     */
     public static List<String> showParameterDialog(String title, List<String> fieldLabels, List<String> dropdownOptions, String headerText) {
         Dialog<List<String>> dialog = new Dialog<>();
         dialog.setTitle(title);
