@@ -8,7 +8,6 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import ser322group3.soundwave.ui.DialogUtils;
-//import ser322group3.soundwave.ui.LoginController;
 
 public class Main  extends Application {
     private Stage stage;

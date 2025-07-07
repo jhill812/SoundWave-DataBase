@@ -1,7 +1,5 @@
 package ser322group3.soundwave.queries;
 
-import ser322group3.soundwave.entities.Album;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -14,13 +12,6 @@ import java.sql.PreparedStatement;
  * Queries on Albums
  */
 public class AlbumQueries {
-    public static List<Album> findAllAlbums(Connection conn) { return null; }
-    public static Album findAlbumByName(Connection conn, String name) { return null; }
-    public static List<Album> findAlbumsByArtist(Connection conn, String artistName) { return null; }
-    public static boolean addAlbum(Connection conn, String title, String releaseDate) { return false; }
-    public static boolean deleteAlbum(Connection conn, String title) { return false; }
-    public static boolean updateAlbum(Connection conn, String title, String releaseDate) { return false; }
-
     /**
      * Queries the database for albums from a decade.
      * <br><b>zschaadt</b>
@@ -58,7 +49,7 @@ public class AlbumQueries {
         int startYear = Integer.parseInt(decade);
         int endYear = startYear + 9;
 
-        try (PreparedStatement stmt = conn.prepareStatement(sql);) {
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, startYear);
             stmt.setInt(2, endYear);
             try (ResultSet rs = stmt.executeQuery()) {

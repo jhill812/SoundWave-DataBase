@@ -33,7 +33,6 @@ public class DatabaseManager {
                         connected = true;
                         lastError = "";
                         result.set(true);
-                        System.out.println("Connected to database.");
                     } else {
                         connected = false;
                         lastError = "Connection is null or closed.";
