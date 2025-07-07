@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -195,5 +196,83 @@ public class DialogUtils {
              return false;
         }
         return true;
+    }
+
+    public static void showSuccessDialog(String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Success");
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
+    /**
+     * Creates a dialog box that has a dropdown selector of strings mapped to integers (such as ArtistIDs).
+     * Useful for doing updates or deletes on existing data.
+     * @param title Title of dialog box
+     * @param headerText Header text of dialog box
+     * @param fieldLabels List of field prompts for text entry
+     * @param dropdownOptions String->Int pairs of values for the dropdown menu
+     * @param dropdownLabel Label name of dropdown menu
+     * @return A list of strings starting with the integer from the dropdown, followed by each field in order of entry.
+     */
+    public static List<String> showParameterDialogWithIdMappedDropdown(String title,
+                                                                       String headerText,
+                                                                       List<String> fieldLabels,
+                                                                       Map<String, Integer> dropdownOptions,
+                                                                       String dropdownLabel) {
+        Dialog<List<String>> dialog = new Dialog<>();
+        dialog.setTitle(title);
+        dialog.setHeaderText(headerText);
+
+        GridPane grid = new GridPane();
+        List<TextField> textFields = new ArrayList<>();
+        ComboBox<String> dropdown = null;
+
+        int row = 0;
+
+        // add dropdown first
+        if (dropdownOptions != null && !dropdownOptions.isEmpty()) {
+            Label dropLabel = new Label(dropdownLabel);
+            dropdown = new ComboBox<>();
+            dropdown.getItems().addAll(dropdownOptions.keySet());
+            dropdown.setValue(dropdown.getItems().get(0));
+
+            grid.add(dropLabel, 0, row);
+            grid.add(dropdown, 1, row);
+            row++;
+        }
+
+        // add text fields
+        for (String fieldLabel : fieldLabels) {
+            Label label = new Label(fieldLabel);
+            TextField textField = new TextField();
+            textFields.add(textField);
+            grid.add(label, 0, row);
+            grid.add(textField, 1, row);
+            row++;
+        }
+
+        dialog.getDialogPane().setContent(grid);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        final ComboBox<String> finalDropdown = dropdown;
+        dialog.setResultConverter(buttonType -> {
+            if (buttonType == ButtonType.OK) {
+                List<String> results = new ArrayList<>();
+
+                if (finalDropdown != null) {
+                    String selected = finalDropdown.getValue();
+                    Integer id = dropdownOptions.get(selected);
+                    results.add(String.valueOf(id));
+                }
+
+                textFields.stream().map(TextField::getText).forEach(results::add);
+                return results;
+            }
+            return null;
+        });
+
+        Optional<List<String>> result = dialog.showAndWait();
+        return result.orElse(null);
     }
 }
