@@ -21,7 +21,6 @@ public class DatabaseRemover {
             System.out.println("\t>> Database deletion successful!");
         } catch (Exception e) {
             System.err.println("\t!!\tDatabase Deletion Failed: " + e.getMessage());
-            e.printStackTrace();
             System.exit(1);
         }
     }

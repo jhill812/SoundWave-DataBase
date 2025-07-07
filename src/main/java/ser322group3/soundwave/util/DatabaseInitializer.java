@@ -29,7 +29,6 @@ public class DatabaseInitializer {
             System.out.println("\t>> Database initialization successful!");
         } catch (Exception e) {
             System.err.println("\t!!\tDatabase initialization failed: " + e.getMessage());
-            e.printStackTrace();
             System.exit(1);
         }
     }
