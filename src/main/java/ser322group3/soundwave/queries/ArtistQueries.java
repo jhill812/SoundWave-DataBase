@@ -1,12 +1,12 @@
 package ser322group3.soundwave.queries;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.PreparedStatement;
 
 /**
  * Queries on Artists
@@ -38,7 +38,7 @@ public class ArtistQueries {
                     row.add(String.valueOf(rs.getInt("ArtistID")));
                     row.add(rs.getString("Name"));
                     row.add(rs.getString("Bio"));
-                    row.add(rs.getString("EstablishedDate"));
+                    row.add(rs.getString("EstablishedYear"));
                     results.add(row);
                 }
             }
@@ -77,7 +77,16 @@ public class ArtistQueries {
     }
     
     public static List<List<String>> findArtistByName(Connection conn, String name) { return null; }
-    
+
+    /**
+     * Inserts a new artist into the DB. <br><b>hdathert</b>
+     * @param conn
+     * @param name
+     * @param bio
+     * @param establishedYear
+     * @return
+     * @throws SQLException
+     */
     public static boolean insertArtist(Connection conn, String name, String bio, String establishedYear) throws SQLException {
         String sql = """
                 INSERT INTO ARTIST (Name, Bio, EstablishedYear)
@@ -96,8 +105,37 @@ public class ArtistQueries {
         }
     }
 
-    public static boolean deleteArtist(Connection conn, String name) { return false; }
+    /**
+     * Deletes an Artist from the database by ID.
+     * <br><b>Jonathon Hill</b>
+     * @param conn Connection object to the MySQL database
+     * @param id ID of the Artist to delete
+     * @return true if the artist was deleted, false if not found
+     * @throws SQLException if a DB error occurs
+     */
+    public static boolean deleteArtist(Connection conn, int id) throws SQLException {
+        String sql = """
+                DELETE FROM ARTIST
+                WHERE ArtistID = ?
+                """;
 
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            int rowsAffected = stmt.executeUpdate();
+            return rowsAffected > 0;
+        } catch (SQLException e) {
+            throw new SQLException("Error deleting artist: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Updates an Artist's Bio field based on ArtistID.
+     * <br><b>hdathert</b>
+     * @param conn Connection to database
+     * @param id ArtistID to target
+     * @param bio Biography to update with
+     * @return true if successful or false if no rows impacted (ID not found)
+     */
     public static boolean updateArtistBio(Connection conn, int id, String bio) throws SQLException {
         String sql = """
                 UPDATE ARTIST
