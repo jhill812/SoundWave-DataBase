@@ -7,7 +7,6 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-
 /**
  * Queries on Artists
  */
@@ -75,17 +74,14 @@ public class ArtistQueries {
         }
         return results;
     }
-    
-    public static List<List<String>> findArtistByName(Connection conn, String name) { return null; }
 
     /**
      * Inserts a new artist into the DB. <br><b>hdathert</b>
-     * @param conn
-     * @param name
-     * @param bio
-     * @param establishedYear
-     * @return
-     * @throws SQLException
+     * @param conn Connection object for the database
+     * @param name New Artist Name
+     * @param bio New Artist Bio
+     * @param establishedYear New Artist Starting Year
+     * @return True if success, false if not, gauged by rows changed
      */
     public static boolean insertArtist(Connection conn, String name, String bio, String establishedYear) throws SQLException {
         String sql = """

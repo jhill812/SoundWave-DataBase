@@ -12,7 +12,7 @@ import java.util.List;
  */
 public class MusicQueries {
     /**
-     * Unimplemented!! Find albums from a specific artist.
+     * Unimplemented, used as example!!! Find albums from a specific artist.
      * @param conn Connection object to the MySQL database
      * @param artistName Name of the artist.
      * @return null

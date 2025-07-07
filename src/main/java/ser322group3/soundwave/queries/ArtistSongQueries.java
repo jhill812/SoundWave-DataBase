@@ -12,9 +12,6 @@ import java.util.List;
  * Queries on the Artist/Song relationship
  */
 public class ArtistSongQueries {
-    public static boolean addSongToArtist(Connection conn, int songId, int artistId) { return false; }
-    public static boolean removeSongFromArtist(Connection conn, int songId, int artistId) { return false; }
-    
     /**
      * Finds all artists who performed a given song using the song title.
      * <br><b>jhill</b>
@@ -59,7 +56,6 @@ public class ArtistSongQueries {
 
         return results;
     }
-
 
     /**
      * Finds all songs performed by a given artist using artist name.
