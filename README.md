@@ -70,6 +70,9 @@ After that is complete, you just need to run the application from gradlew!
 
 `./gradlew run`
 
+The database name for logging in is `soundwave`, and the username and password 
+are the ones used to access your local MySQL server, by default `root` and empty. 
+
 [Return to top](#ser322-group-3-project-soundwave)
 
 ---
