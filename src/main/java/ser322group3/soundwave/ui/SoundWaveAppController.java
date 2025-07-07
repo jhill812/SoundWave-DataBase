@@ -16,7 +16,13 @@ import javafx.scene.control.TableView;
 import javafx.stage.Stage;
 import ser322group3.soundwave.DatabaseManager;
 import ser322group3.soundwave.Main;
-import ser322group3.soundwave.queries.*;
+import ser322group3.soundwave.queries.AlbumQueries;
+import ser322group3.soundwave.queries.AlbumSongQueries;
+import ser322group3.soundwave.queries.ArtistQueries;
+import ser322group3.soundwave.queries.ArtistSongQueries;
+import ser322group3.soundwave.queries.GenreQueries;
+import ser322group3.soundwave.queries.MusicQueries;
+import ser322group3.soundwave.queries.SongQueries;
 
 
 public class SoundWaveAppController {
@@ -159,7 +165,42 @@ public class SoundWaveAppController {
         }
     }
 
-    @FXML
+   @FXML
+public void deleteArtistOnClick(ActionEvent actionEvent) {
+    try {
+        // Step 1: Get all artists from the database
+        List<List<String>> artists = ArtistQueries.getAllArtistsWithIds(DatabaseManager.getConnection());
+        Map<String, Integer> artistOptions = new HashMap<>();
+        for (List<String> artist : artists) {
+            int id = Integer.parseInt(artist.get(0));
+            String name = artist.get(1);
+            artistOptions.put(name, id);
+        }
+
+        // Step 2: Show dialog with dropdown
+        List<String> results = DialogUtils.showParameterDialogWithIdMappedDropdown(
+                "Delete Artist",
+                "Select an artist to permanently delete:",
+                List.of(),  // No additional text fields
+                artistOptions,
+                "Artist:");
+
+        // Step 3: Run delete if input is valid
+        if (results != null && !results.isEmpty()) {
+            int artistId = Integer.parseInt(results.get(0));
+            boolean success = ArtistQueries.deleteArtist(DatabaseManager.getConnection(), artistId);
+            if (success) {
+                DialogUtils.showSuccessDialog("Artist deleted successfully!");
+            } else {
+                DialogUtils.showErrorDialog("Artist could not be deleted.");
+            }
+        }
+
+    } catch (SQLException sqle) {
+        DialogUtils.showErrorDialog("SQL Error: " + sqle.getMessage());
+    }
+}
+
     public void updateArtistBioOnClick(ActionEvent actionEvent) {
         try {
             // get artistIDs paired with Names

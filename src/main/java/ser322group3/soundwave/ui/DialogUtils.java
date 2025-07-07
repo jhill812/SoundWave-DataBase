@@ -198,13 +198,6 @@ public class DialogUtils {
         return true;
     }
 
-    public static void showSuccessDialog(String message) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Success");
-        alert.setContentText(message);
-        alert.showAndWait();
-    }
-
     /**
      * Creates a dialog box that has a dropdown selector of strings mapped to integers (such as ArtistIDs).
      * Useful for doing updates or deletes on existing data.
