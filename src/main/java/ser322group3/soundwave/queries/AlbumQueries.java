@@ -49,7 +49,7 @@ public class AlbumQueries {
         int startYear = Integer.parseInt(decade);
         int endYear = startYear + 9;
 
-        try (PreparedStatement stmt = conn.prepareStatement(sql);) {
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, startYear);
             stmt.setInt(2, endYear);
             try (ResultSet rs = stmt.executeQuery()) {

@@ -50,7 +50,7 @@ public class MusicQueries {
         // Adding wildcards for search flexibility
         String searchGenre = "%" + genreName + "%";
 
-        try (PreparedStatement stmt = conn.prepareStatement(sql);) {
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, searchGenre);
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
@@ -105,7 +105,7 @@ public class MusicQueries {
         // insert wildcards for search flexibility
         String nameSearch = "%" + labelName + "%";
 
-        try (PreparedStatement stmt = conn.prepareStatement(sql);) {
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, nameSearch);
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
@@ -162,7 +162,7 @@ public class MusicQueries {
         // insert wildcards for search flexibility
         String nameSearch = "%" + genre + "%";
 
-        try (PreparedStatement stmt = conn.prepareStatement(sql);) {
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, nameSearch);
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
