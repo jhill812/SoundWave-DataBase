@@ -128,6 +128,14 @@ public class ArtistQueries {
         }
     }
 
+    /**
+     * Updates an Artist's Bio field based on ArtistID.
+     * <br><b>hdathert</b>
+     * @param conn Connection to database
+     * @param id ArtistID to target
+     * @param bio Biography to update with
+     * @return true if successful or false if no rows impacted (ID not found)
+     */
     public static boolean updateArtistBio(Connection conn, int id, String bio) throws SQLException {
         String sql = """
                 UPDATE ARTIST
